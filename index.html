@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Business Model Simulator - Transpersonal Psychology School</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+
+    <main class="container">
+      <header class="hero">
+        <p class="eyebrow">EW / WW School Finance</p>
+        <h1>Business Model Simulator</h1>
+        <p class="lead">
+          Calculate revenue and euro allocations for an online transpersonal
+          psychology school, with East/West Europe management.
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>1) East/West split method</h2>
+        <div class="field-row">
+          <label class="radio-option">
+            <input type="radio" name="splitMode" value="students" checked />
+            Based on students and area pricing
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="splitMode" value="percentage" />
+            Based on total revenue percentage
+          </label>
+        </div>
+
+        <div id="studentsModeFields" class="grid grid-4">
+          <label>
+            East students
+            <input id="studentsEast" type="number" min="0" value="7" />
+          </label>
+          <label>
+            West students
+            <input id="studentsWest" type="number" min="0" value="15" />
+          </label>
+          <label>
+            Cost per module per East student (€)
+            <input id="priceEast" type="number" min="0" value="500" />
+          </label>
+          <label>
+            Cost per module per West student (€)
+            <input id="priceWest" type="number" min="0" value="500" />
+          </label>
+        </div>
+
+        <div id="percentageModeFields" class="grid grid-4 hidden">
+          <label>
+            Total students
+            <input id="studentsTotal" type="number" min="0" value="22" />
+          </label>
+          <label>
+            Average cost per module per student (€)
+            <input id="avgPrice" type="number" min="0" value="500" />
+          </label>
+          <label>
+            % East revenue
+            <input id="eastRevenuePct" class="percent-input" type="number" min="0" max="100" value="50" />
+            <small id="eastRevenuePctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % West revenue
+            <input id="westRevenuePct" class="percent-input" type="number" min="0" max="100" value="50" />
+            <small id="westRevenuePctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+
+          <div class="sum-tools">
+            <span id="revenueSplitSum" class="sum-badge">Revenue split total: 100%</span>
+            <button type="button" class="mini secondary" data-balance-target="revenueSplit">
+              Auto-balance to 100%
+            </button>
+          </div>
+        </div>
+
+        <div class="group-total">
+          <p class="group-total-title">Group 1 totals (annual)</p>
+          <p id="group1TotalsText" class="group-total-value">
+            East €0.00 | West €0.00 | Total €0.00
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Global percentages on annual revenue</h2>
+        <div class="grid grid-5">
+          <label>
+            % Fixed employee salaries
+            <input id="fixedSalaryPct" class="percent-input" type="number" min="0" max="100" value="30" />
+            <small id="fixedSalaryPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Fixed operating costs
+            <input id="fixedOpsPct" class="percent-input" type="number" min="0" max="100" value="10" />
+            <small id="fixedOpsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Lessons (total)
+            <input id="lessonsPct" class="percent-input" type="number" min="0" max="100" value="25" />
+            <small id="lessonsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Extra employee hours
+            <input id="extraHoursPct" class="percent-input" type="number" min="0" max="100" value="15" />
+            <small id="extraHoursPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Growth reinvestment
+            <input id="reinvestPct" class="percent-input" type="number" min="0" max="100" value="20" />
+            <small id="reinvestPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+        </div>
+
+        <div class="sum-tools">
+          <span id="globalAllocationSum" class="sum-badge">Global allocation total: 100%</span>
+          <button type="button" class="mini secondary" data-balance-target="globalAllocation">
+            Auto-balance to 100%
+          </button>
+        </div>
+
+        <h3>Lesson split</h3>
+        <div class="grid grid-2">
+          <label>
+            % Teacher share (of lessons total)
+            <input id="teacherPctInLessons" class="percent-input" type="number" min="0" max="100" value="70" />
+            <small id="teacherPctInLessonsEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Organization share (of lessons total)
+            <input id="orgPctInLessons" class="percent-input" type="number" min="0" max="100" value="30" />
+            <small id="orgPctInLessonsEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+        </div>
+
+        <div class="sum-tools">
+          <span id="lessonsSplitSum" class="sum-badge">Lesson split total: 100%</span>
+          <button type="button" class="mini secondary" data-balance-target="lessonsSplit">
+            Auto-balance to 100%
+          </button>
+        </div>
+
+        <div class="group-total">
+          <p class="group-total-title">Group 2 totals (annual)</p>
+          <p id="group2TotalsText" class="group-total-value">
+            Salaries €0.00 | Ops €0.00 | Lessons €0.00 | Extra hours €0.00 | Reinvestment €0.00
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Employees by area and role (fixed salaries)</h2>
+        <div class="grid grid-4">
+          <label>
+            No. normal East
+            <input id="normalEastCount" type="number" min="0" value="2" />
+          </label>
+          <label>
+            No. headmaster East
+            <input id="headEastCount" type="number" min="0" value="1" />
+          </label>
+          <label>
+            No. normal West
+            <input id="normalWestCount" type="number" min="0" value="3" />
+          </label>
+          <label>
+            No. headmaster West
+            <input id="headWestCount" type="number" min="0" value="1" />
+          </label>
+        </div>
+
+        <h3>Salary area split mode</h3>
+        <div class="field-row">
+          <label class="radio-option">
+            <input type="radio" name="salaryAreaMode" value="students" />
+            Based on East/West income contribution
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="salaryAreaMode" value="costOfLiving" checked />
+            Based on difference in cost of living (Germany vs Moldova baseline)
+          </label>
+        </div>
+        <p id="salaryAreaModeNote" class="inline-note">
+          Default split uses a cost-of-living baseline: West 65% / East 35%.
+        </p>
+        <div id="costOfLivingControls" class="cost-slider-block">
+          <div class="cost-slider-header">
+            <span>Moldova / East</span>
+            <strong id="costOfLivingSplitLabel">East 35.00% | West 65.00%</strong>
+            <span>Germany / West</span>
+          </div>
+          <input
+            id="costOfLivingWestPct"
+            class="cost-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="65"
+          />
+        </div>
+
+        <div class="grid grid-4">
+          <label>
+            % East area (fixed salaries)
+            <input id="salaryAreaEastPct" class="percent-input derived-input" type="number" min="0" max="100" value="35" readonly />
+            <small id="salaryAreaEastPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % West area (fixed salaries)
+            <input id="salaryAreaWestPct" class="percent-input derived-input" type="number" min="0" max="100" value="65" readonly />
+            <small id="salaryAreaWestPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Normal role (East area)
+            <input id="salaryRoleNormalEastPct" class="percent-input" type="number" min="0" max="100" value="70" />
+            <small id="salaryRoleNormalEastPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Headmaster role (East area)
+            <input id="salaryRoleHeadEastPct" class="percent-input" type="number" min="0" max="100" value="30" />
+            <small id="salaryRoleHeadEastPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Normal role (West area)
+            <input id="salaryRoleNormalWestPct" class="percent-input" type="number" min="0" max="100" value="70" />
+            <small id="salaryRoleNormalWestPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+          <label>
+            % Headmaster role (West area)
+            <input id="salaryRoleHeadWestPct" class="percent-input" type="number" min="0" max="100" value="30" />
+            <small id="salaryRoleHeadWestPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+          </label>
+        </div>
+
+        <div class="sum-tools">
+          <span id="salaryAreaSplitSum" class="sum-badge">Salary area split total: 100%</span>
+          <span class="inline-note">Auto-derived from the selected mode</span>
+        </div>
+        <div class="sum-tools">
+          <span id="salaryRoleEastSplitSum" class="sum-badge">Salary role split East total: 100%</span>
+          <button type="button" class="mini secondary" data-balance-target="salaryRoleEastSplit">
+            Auto-balance East to 100%
+          </button>
+        </div>
+        <div class="sum-tools">
+          <span id="salaryRoleWestSplitSum" class="sum-badge">Salary role split West total: 100%</span>
+          <button type="button" class="mini secondary" data-balance-target="salaryRoleWestSplit">
+            Auto-balance West to 100%
+          </button>
+        </div>
+
+        <div class="group-total">
+          <p class="group-total-title">Group 3 totals (annual)</p>
+          <p id="group3TotalsText" class="group-total-value">
+            Salary pool €0.00 | East area €0.00 | West area €0.00
+          </p>
+          <p id="normalRoleSubtotalText" class="group-subtotal-value">
+            Normal subtotal: East €0.00 (€0.00/employee) | West €0.00 (€0.00/employee)
+          </p>
+          <p id="headRoleSubtotalText" class="group-subtotal-value">
+            Headmaster subtotal: East €0.00 (€0.00/employee) | West €0.00 (€0.00/employee)
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4) Extra employee hours</h2>
+        <div class="grid grid-3">
+          <label>
+            Marketing hours (annual)
+            <input id="marketingHours" type="number" min="0" value="600" />
+          </label>
+          <label>
+            Web development hours (annual)
+            <input id="webdevHours" type="number" min="0" value="400" />
+          </label>
+          <label>
+            Single hourly rate (€)
+            <input id="hourlyRate" type="number" min="0" value="25" />
+          </label>
+        </div>
+
+        <div class="group-total">
+          <p class="group-total-title">Group 4 totals (annual)</p>
+          <p id="group4TotalsText" class="group-total-value">
+            Marketing €0.00 | Web dev €0.00 | Work value €0.00 | Budget €0.00
+          </p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="calculateBtn" type="button">Calculate simulation</button>
+        <button id="resetBtn" type="button" class="secondary">Reset defaults</button>
+      </section>
+
+      <section class="card">
+        <h2>Results</h2>
+        <p id="errorBox" class="error hidden"></p>
+        <div id="results" class="results hidden">
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Annual</th>
+                  <th>Annual East</th>
+                  <th>Annual West</th>
+                  <th>Per module (4 months)</th>
+                  <th>Monthly</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+
+          <h3>Fixed salary breakdown (€ annual)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Annual East</th>
+                  <th>Annual West</th>
+                  <th>€ per East employee</th>
+                  <th>€ per West employee</th>
+                </tr>
+              </thead>
+              <tbody id="salaryBreakdownBody"></tbody>
+            </table>
+          </div>
+
+          <h3>Extra hours breakdown (€ annual)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Hours</th>
+                  <th>Hours value</th>
+                  <th>Assigned budget</th>
+                </tr>
+              </thead>
+              <tbody id="extraBreakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
