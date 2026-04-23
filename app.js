@@ -237,6 +237,28 @@
     return euro.format(value || 0);
   }
 
+  var activePeriod = "year";
+
+  function fmtHint(annual) {
+    const a = annual || 0;
+    const MONTHS_PER_MODULE = 3;
+    if (activePeriod === "module") {
+      return "Approx. " + fmt(a / (12 / MONTHS_PER_MODULE)) + " / module";
+    }
+    if (activePeriod === "month") {
+      return "Approx. " + fmt(a / 12) + " / month";
+    }
+    return "Approx. " + fmt(a) + " / year";
+  }
+
+  function setActivePeriod(period) {
+    activePeriod = period;
+    document.querySelectorAll(".period-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.period === period);
+    });
+    updateAllGroupBadges();
+  }
+
   function setPercentEuroHint(id, text) {
     const el = $(id);
     if (el) {
@@ -356,79 +378,67 @@
 
     setPercentEuroHint(
       "fixedSalaryPctEuro",
-      "Approx. " + fmt((base.revenueTotalAnnual * asNumber(form.fixedSalaryPct)) / 100) + " / year"
+      fmtHint((base.revenueTotalAnnual * asNumber(form.fixedSalaryPct)) / 100)
     );
     setPercentEuroHint(
       "fixedOpsPctEuro",
-      "Approx. " + fmt((base.revenueTotalAnnual * asNumber(form.fixedOpsPct)) / 100) + " / year"
+      fmtHint((base.revenueTotalAnnual * asNumber(form.fixedOpsPct)) / 100)
     );
     setPercentEuroHint(
       "lessonsPctEuro",
-      "Approx. " + fmt((base.revenueTotalAnnual * asNumber(form.lessonsPct)) / 100) + " / year"
+      fmtHint((base.revenueTotalAnnual * asNumber(form.lessonsPct)) / 100)
     );
     setPercentEuroHint(
       "extraHoursPctEuro",
-      "Approx. " + fmt((base.revenueTotalAnnual * asNumber(form.extraHoursPct)) / 100) + " / year"
+      fmtHint((base.revenueTotalAnnual * asNumber(form.extraHoursPct)) / 100)
     );
     setPercentEuroHint(
       "reinvestPctEuro",
-      "Approx. " + fmt((base.revenueTotalAnnual * asNumber(form.reinvestPct)) / 100) + " / year"
+      fmtHint((base.revenueTotalAnnual * asNumber(form.reinvestPct)) / 100)
     );
 
     setPercentEuroHint(
       "onlineLessonsPctEuro",
-      "Approx. " + fmt((base.lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100) + " / year"
+      fmtHint((base.lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100)
     );
     setPercentEuroHint(
       "seminarsPctEuro",
-      "Approx. " + fmt((base.lessonsAnnual * asNumber(form.seminarsPct)) / 100) + " / year"
+      fmtHint((base.lessonsAnnual * asNumber(form.seminarsPct)) / 100)
     );
 
     const onlineLessonsAnnual = (base.lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
     const seminarsAnnual = (base.lessonsAnnual * asNumber(form.seminarsPct)) / 100;
     setPercentEuroHint(
       "onlineTeachingPctEuro",
-      "Approx. " + fmt((onlineLessonsAnnual * asNumber(form.onlineTeachingPct)) / 100) + " / year"
+      fmtHint((onlineLessonsAnnual * asNumber(form.onlineTeachingPct)) / 100)
     );
     setPercentEuroHint(
       "onlineOrgPctEuro",
-      "Approx. " + fmt((onlineLessonsAnnual * asNumber(form.onlineOrgPct)) / 100) + " / year"
+      fmtHint((onlineLessonsAnnual * asNumber(form.onlineOrgPct)) / 100)
     );
     setPercentEuroHint(
       "seminarTeachingPctEuro",
-      "Approx. " + fmt((seminarsAnnual * asNumber(form.seminarTeachingPct)) / 100) + " / year"
+      fmtHint((seminarsAnnual * asNumber(form.seminarTeachingPct)) / 100)
     );
     setPercentEuroHint(
       "seminarOrgPctEuro",
-      "Approx. " + fmt((seminarsAnnual * asNumber(form.seminarOrgPct)) / 100) + " / year"
+      fmtHint((seminarsAnnual * asNumber(form.seminarOrgPct)) / 100)
     );
 
     const eastAreaAnnual = (base.fixedSalaryAnnual * asNumber(form.salaryAreaEastPct)) / 100;
     const westAreaAnnual = (base.fixedSalaryAnnual * asNumber(form.salaryAreaWestPct)) / 100;
-    setPercentEuroHint("salaryAreaEastPctEuro", "Approx. " + fmt(eastAreaAnnual) + " / year");
-    setPercentEuroHint("salaryAreaWestPctEuro", "Approx. " + fmt(westAreaAnnual) + " / year");
+    setPercentEuroHint("salaryAreaEastPctEuro", fmtHint(eastAreaAnnual));
+    setPercentEuroHint("salaryAreaWestPctEuro", fmtHint(westAreaAnnual));
 
     const normalEastAnnual = (eastAreaAnnual * asNumber(form.salaryRoleNormalEastPct)) / 100;
     const normalWestAnnual = (westAreaAnnual * asNumber(form.salaryRoleNormalWestPct)) / 100;
     const headEastAnnual = (eastAreaAnnual * asNumber(form.salaryRoleHeadEastPct)) / 100;
     const headWestAnnual = (westAreaAnnual * asNumber(form.salaryRoleHeadWestPct)) / 100;
 
-    setPercentEuroHint(
-      "salaryRoleNormalEastPctEuro",
-      "Approx. " + fmt(normalEastAnnual) + " / year"
-    );
-    setPercentEuroHint(
-      "salaryRoleHeadEastPctEuro",
-      "Approx. " + fmt(headEastAnnual) + " / year"
-    );
-    setPercentEuroHint(
-      "salaryRoleNormalWestPctEuro",
-      "Approx. " + fmt(normalWestAnnual) + " / year"
-    );
-    setPercentEuroHint(
-      "salaryRoleHeadWestPctEuro",
-      "Approx. " + fmt(headWestAnnual) + " / year"
-    );
+    setPercentEuroHint("salaryRoleNormalEastPctEuro", fmtHint(normalEastAnnual));
+    setPercentEuroHint("salaryRoleHeadEastPctEuro", fmtHint(headEastAnnual));
+    setPercentEuroHint("salaryRoleNormalWestPctEuro", fmtHint(normalWestAnnual));
+    setPercentEuroHint("salaryRoleHeadWestPctEuro", fmtHint(headWestAnnual));
 
     updateGroupTotals(form, base);
   }
@@ -1320,6 +1330,12 @@
   }
 
   function wireEvents() {
+    document.querySelectorAll(".period-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setActivePeriod(btn.dataset.period);
+      });
+    });
+
     const persistAfterUpdate = function () {
       updateAllGroupBadges();
       saveCurrentConfig();
