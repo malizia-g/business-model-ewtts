@@ -135,6 +135,43 @@ h3 {
   font-weight: 600;
 }
 
+.teaching-flow-note {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #d0dccd;
+  border-radius: 10px;
+  background: #f7fbf5;
+}
+
+.split-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed #b8cdb7;
+  border-radius: 12px;
+  background: #fbfef9;
+}
+
+.split-panel-title {
+  margin: 0;
+  color: #32523a;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.split-children-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.split-slider {
+  width: 100%;
+  accent-color: #2e6f40;
+}
+
 .cost-slider-block {
   margin-top: 12px;
   padding: 12px;
@@ -430,5 +467,9 @@ th {
   .cost-slider-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .split-children-grid {
+    grid-template-columns: 1fr;
   }
 }

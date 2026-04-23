@@ -277,26 +277,102 @@
       </section>
 
       <section class="card">
-        <h2>4) Extra employee hours</h2>
-        <div class="grid grid-3">
-          <label>
-            Marketing hours (annual)
-            <input id="marketingHours" type="number" min="0" value="600" />
-          </label>
-          <label>
-            Web development hours (annual)
-            <input id="webdevHours" type="number" min="0" value="400" />
-          </label>
-          <label>
-            Single hourly rate (€)
-            <input id="hourlyRate" type="number" min="0" value="25" />
-          </label>
+        <h2>4) Teaching business</h2>
+        <p class="inline-note teaching-flow-note">
+          Step 1 defines how the full teaching budget is split between Online lessons and Seminars.
+          Step 2 then splits each branch into Teaching and Organization.
+        </p>
+        <div class="split-panel">
+          <p class="split-panel-title">Step 1 - Main teaching split</p>
+          <div class="grid grid-2">
+            <label>
+              % Online lessons (of teaching total)
+              <input id="onlineLessonsPct" class="split-slider" type="range" min="0" max="100" step="0.5" value="40" />
+              <small id="onlineLessonsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+            </label>
+            <label>
+              % Seminars (auto-balanced)
+              <input id="seminarsPct" class="percent-input derived-input" type="number" min="0" max="100" step="0.5" value="60" readonly />
+              <small id="seminarsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+            </label>
+          </div>
+        </div>
+
+        <div class="sum-tools">
+          <span id="teachingSplitSum" class="sum-badge">Teaching split total: 100%</span>
+        </div>
+
+        <div class="split-children-grid">
+          <div class="split-panel">
+            <h3>Step 2A - Online lessons allocation</h3>
+            <div class="grid grid-2">
+              <label>
+                % Teaching (of online lessons)
+                <input id="onlineTeachingPct" class="split-slider" type="range" min="0" max="100" step="0.5" value="70" />
+                <small id="onlineTeachingPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+              </label>
+              <label>
+                % Organization (of online lessons, auto-balanced)
+                <input id="onlineOrgPct" class="percent-input derived-input" type="number" min="0" max="100" step="0.5" value="30" readonly />
+                <small id="onlineOrgPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+              </label>
+            </div>
+            <div class="sum-tools">
+              <span id="onlineLessonAllocationSum" class="sum-badge">Online lesson allocation total: 100%</span>
+            </div>
+          </div>
+
+          <div class="split-panel">
+            <h3>Step 2B - Seminar allocation</h3>
+            <div class="grid grid-2">
+              <label>
+                % Teaching (of seminars)
+                <input id="seminarTeachingPct" class="split-slider" type="range" min="0" max="100" step="0.5" value="70" />
+                <small id="seminarTeachingPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+              </label>
+              <label>
+                % Organization (of seminars, auto-balanced)
+                <input id="seminarOrgPct" class="percent-input derived-input" type="number" min="0" max="100" step="0.5" value="30" readonly />
+                <small id="seminarOrgPctEuro" class="percent-euro">Approx. €0.00 / year</small>
+              </label>
+            </div>
+            <div class="sum-tools">
+              <span id="seminarAllocationSum" class="sum-badge">Seminar allocation total: 100%</span>
+            </div>
+          </div>
         </div>
 
         <div class="group-total">
           <p class="group-total-title">Group 4 totals (annual)</p>
           <p id="group4TotalsText" class="group-total-value">
-            Marketing €0.00 | Web dev €0.00 | Work value €0.00 | Budget €0.00
+            Teaching total €0.00 | East lesson pool €0.00 | West lesson pool €0.00
+          </p>
+          <p id="group4SubtotalsText" class="group-subtotal-value">
+            Online lessons (shared) €0.00 | Seminars East €0.00 | Seminars West €0.00
+          </p>
+          <p id="group4DetailText" class="group-subtotal-value">
+            Online teaching €0.00 | Online organization €0.00 | Seminar teaching €0.00 | Seminar organization €0.00
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5) School operations extra hours</h2>
+        <p class="inline-note">
+          This budget supports strategic school operations: website work, marketing activities,
+          school development initiatives, teacher sourcing, and related coordination tasks.
+        </p>
+        <div class="grid grid-2">
+          <label>
+            Average hourly rate for extra activities (€)
+            <input id="hourlyRate" type="number" min="0" value="25" />
+          </label>
+        </div>
+
+        <div class="group-total">
+          <p class="group-total-title">Group 5 totals (annual)</p>
+          <p id="group5TotalsText" class="group-total-value">
+            School operations budget €0.00 | Available hours 0.00 h
           </p>
         </div>
       </section>
@@ -343,14 +419,14 @@
             </table>
           </div>
 
-          <h3>Extra hours breakdown (€ annual)</h3>
+          <h3>School operations extra-hours breakdown (€ annual)</h3>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Category</th>
-                  <th>Hours</th>
-                  <th>Hours value</th>
+                  <th>Area</th>
+                  <th>Available hours</th>
+                  <th>Hourly rate</th>
                   <th>Assigned budget</th>
                 </tr>
               </thead>

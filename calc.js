@@ -203,27 +203,16 @@
   }
 
   function computeExtraHours(inputs, extraHoursBudgetAnnual) {
-    const marketingHours = toNumber(inputs.marketingHours, "Marketing hours");
-    const webdevHours = toNumber(inputs.webdevHours, "Web development hours");
     const hourlyRate = toNumber(inputs.hourlyRate, "Hourly rate");
 
-    assertNonNegative(marketingHours, "Marketing hours");
-    assertNonNegative(webdevHours, "Web development hours");
     assertNonNegative(hourlyRate, "Hourly rate");
 
-    const marketingValueAnnual = marketingHours * hourlyRate;
-    const webdevValueAnnual = webdevHours * hourlyRate;
-    const totalHoursValueAnnual = marketingValueAnnual + webdevValueAnnual;
+    const availableHoursAnnual = hourlyRate > 0 ? extraHoursBudgetAnnual / hourlyRate : 0;
 
     return {
-      marketingHours,
-      webdevHours,
       hourlyRate,
-      marketingValueAnnual,
-      webdevValueAnnual,
-      totalHoursValueAnnual,
-      budgetCoveragePct:
-        totalHoursValueAnnual > 0 ? (extraHoursBudgetAnnual / totalHoursValueAnnual) * 100 : 0,
+      availableHoursAnnual,
+      schoolOperationsBudgetAnnual: extraHoursBudgetAnnual,
     };
   }
 

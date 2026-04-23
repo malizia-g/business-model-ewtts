@@ -25,14 +25,16 @@ No dependencies and no build step are required.
   - lessons (with teacher/organization split)
   - extra employee hours
   - growth reinvestment
+- Teaching business split:
+  - online lessons (shared total)
+  - seminars (split East/West)
 - Employees:
   - roles: normal and headmaster
   - number of people by area (East/West)
   - percentage split by area and role
 - Extra hours:
-  - marketing hours
-  - web development hours
   - single hourly rate
+  - available total hours for school operations (web + marketing + management)
 
 ## Calculation flow
 
@@ -46,11 +48,16 @@ No dependencies and no build step are required.
 3. Split lesson budget into:
    - teacher share
    - organization share
-4. Split fixed salaries by:
+4. Build teaching business totals:
+  - teaching total
+  - East/West lesson pools
+  - online lessons shared total
+  - seminars split East/West
+5. Split fixed salaries by:
    - East/West area
    - normal/headmaster role
    - per-employee value
-5. Convert values to:
+6. Convert values to:
    - annual
    - per module (4 months)
    - monthly
@@ -69,10 +76,10 @@ The UI includes live total badges and an Auto-balance to 100% button for each gr
 
 ## Output
 
-- Main KPI cards (total/east/west revenue, extra-hours budget coverage)
+- Main KPI cards (total/east/west revenue, available extra-hours capacity)
 - Full annual/module/monthly table
 - Fixed salary breakdown by area and role
-- Extra-hours breakdown for marketing and web development
+- Extra-hours breakdown as one combined school operations bucket
 
 ## Main files
 
