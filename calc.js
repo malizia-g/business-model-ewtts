@@ -31,65 +31,24 @@
     };
   }
 
-  function splitByPercent(total, eastPct, westPct, label) {
-    assertRangePercent(eastPct, label + " % East");
-    assertRangePercent(westPct, label + " % West");
-
-    const sum = eastPct + westPct;
-    if (Math.abs(sum - 100) > 0.0001) {
-      throw new Error(label + " East + West must total 100%");
-    }
-
-    return {
-      east: (total * eastPct) / 100,
-      west: (total * westPct) / 100,
-    };
-  }
-
   function computeRevenues(inputs) {
-    const splitMode = inputs.splitMode;
+    const studentsEast = toNumber(inputs.studentsEast, "East students");
+    const studentsWest = toNumber(inputs.studentsWest, "West students");
+    const priceEast = toNumber(inputs.priceEast, "East price");
+    const priceWest = toNumber(inputs.priceWest, "West price");
 
-    if (splitMode === "students") {
-      const studentsEast = toNumber(inputs.studentsEast, "East students");
-      const studentsWest = toNumber(inputs.studentsWest, "West students");
-      const priceEast = toNumber(inputs.priceEast, "East price");
-      const priceWest = toNumber(inputs.priceWest, "West price");
+    assertNonNegative(studentsEast, "East students");
+    assertNonNegative(studentsWest, "West students");
+    assertNonNegative(priceEast, "East price");
+    assertNonNegative(priceWest, "West price");
 
-      assertNonNegative(studentsEast, "East students");
-      assertNonNegative(studentsWest, "West students");
-      assertNonNegative(priceEast, "East price");
-      assertNonNegative(priceWest, "West price");
-
-      const revenueEastAnnual = studentsEast * priceEast * MODULES_PER_YEAR;
-      const revenueWestAnnual = studentsWest * priceWest * MODULES_PER_YEAR;
-
-      return {
-        revenueEastAnnual,
-        revenueWestAnnual,
-        revenueTotalAnnual: revenueEastAnnual + revenueWestAnnual,
-      };
-    }
-
-    const studentsTotal = toNumber(inputs.studentsTotal, "Total students");
-    const avgPrice = toNumber(inputs.avgPrice, "Average cost");
-    const eastRevenuePct = toNumber(inputs.eastRevenuePct, "% East revenue");
-    const westRevenuePct = toNumber(inputs.westRevenuePct, "% West revenue");
-
-    assertNonNegative(studentsTotal, "Total students");
-    assertNonNegative(avgPrice, "Average cost");
-
-    const revenueTotalAnnual = studentsTotal * avgPrice * MODULES_PER_YEAR;
-    const split = splitByPercent(
-      revenueTotalAnnual,
-      eastRevenuePct,
-      westRevenuePct,
-      "Revenue split"
-    );
+    const revenueEastAnnual = studentsEast * priceEast * MODULES_PER_YEAR;
+    const revenueWestAnnual = studentsWest * priceWest * MODULES_PER_YEAR;
 
     return {
-      revenueEastAnnual: split.east,
-      revenueWestAnnual: split.west,
-      revenueTotalAnnual,
+      revenueEastAnnual,
+      revenueWestAnnual,
+      revenueTotalAnnual: revenueEastAnnual + revenueWestAnnual,
     };
   }
 
@@ -125,19 +84,45 @@
   }
 
   function computeLessonsBreakdown(inputs, lessonsAnnual) {
-    const teacherPctInLessons = toNumber(inputs.teacherPctInLessons, "% teacher in lessons");
-    const orgPctInLessons = toNumber(inputs.orgPctInLessons, "% organization in lessons");
+    const onlineLessonsPct = toNumber(inputs.onlineLessonsPct, "% online lessons");
+    const seminarsPct = toNumber(inputs.seminarsPct, "% seminars");
+    const onlineTeachingPct = toNumber(inputs.onlineTeachingPct, "% online teaching");
+    const onlineOrgPct = toNumber(inputs.onlineOrgPct, "% online organization");
+    const seminarTeachingPct = toNumber(inputs.seminarTeachingPct, "% seminar teaching");
+    const seminarOrgPct = toNumber(inputs.seminarOrgPct, "% seminar organization");
 
-    assertRangePercent(teacherPctInLessons, "% teacher in lessons");
-    assertRangePercent(orgPctInLessons, "% organization in lessons");
+    assertRangePercent(onlineLessonsPct, "% online lessons");
+    assertRangePercent(seminarsPct, "% seminars");
+    assertRangePercent(onlineTeachingPct, "% online teaching");
+    assertRangePercent(onlineOrgPct, "% online organization");
+    assertRangePercent(seminarTeachingPct, "% seminar teaching");
+    assertRangePercent(seminarOrgPct, "% seminar organization");
 
-    if (Math.abs(teacherPctInLessons + orgPctInLessons - 100) > 0.0001) {
-      throw new Error("Teacher + organization lesson percentages must total 100%");
+    if (Math.abs(onlineLessonsPct + seminarsPct - 100) > 0.0001) {
+      throw new Error("Online lessons + seminars percentages must total 100%");
     }
 
+    if (Math.abs(onlineTeachingPct + onlineOrgPct - 100) > 0.0001) {
+      throw new Error("Online teaching + organization percentages must total 100%");
+    }
+
+    if (Math.abs(seminarTeachingPct + seminarOrgPct - 100) > 0.0001) {
+      throw new Error("Seminar teaching + organization percentages must total 100%");
+    }
+
+    const onlineLessonsAnnual = (lessonsAnnual * onlineLessonsPct) / 100;
+    const seminarsAnnual = (lessonsAnnual * seminarsPct) / 100;
+
+    const lessonsTeacherAnnual =
+      (onlineLessonsAnnual * onlineTeachingPct) / 100 +
+      (seminarsAnnual * seminarTeachingPct) / 100;
+    const lessonsOrgAnnual =
+      (onlineLessonsAnnual * onlineOrgPct) / 100 +
+      (seminarsAnnual * seminarOrgPct) / 100;
+
     return {
-      lessonsTeacherAnnual: (lessonsAnnual * teacherPctInLessons) / 100,
-      lessonsOrgAnnual: (lessonsAnnual * orgPctInLessons) / 100,
+      lessonsTeacherAnnual,
+      lessonsOrgAnnual,
     };
   }
 
@@ -202,16 +187,32 @@
     };
   }
 
-  function computeExtraHours(inputs, extraHoursBudgetAnnual) {
-    const hourlyRate = toNumber(inputs.hourlyRate, "Hourly rate");
+  function computeExtraHours(inputs, extraHoursBudgetAnnual, revenues) {
+    const hourlyRateWest = toNumber(inputs.hourlyRateWest, "Hourly rate West");
+    const hourlyRateEast = toNumber(inputs.hourlyRateEast, "Hourly rate East");
 
-    assertNonNegative(hourlyRate, "Hourly rate");
+    assertNonNegative(hourlyRateWest, "Hourly rate West");
+    assertNonNegative(hourlyRateEast, "Hourly rate East");
 
-    const availableHoursAnnual = hourlyRate > 0 ? extraHoursBudgetAnnual / hourlyRate : 0;
+    const totalRevenue = revenues.revenueTotalAnnual;
+    const operationsBudgetWestAnnual =
+      totalRevenue > 0 ? (extraHoursBudgetAnnual * revenues.revenueWestAnnual) / totalRevenue : extraHoursBudgetAnnual / 2;
+    const operationsBudgetEastAnnual =
+      totalRevenue > 0 ? (extraHoursBudgetAnnual * revenues.revenueEastAnnual) / totalRevenue : extraHoursBudgetAnnual / 2;
+
+    const availableHoursWestAnnual =
+      hourlyRateWest > 0 ? operationsBudgetWestAnnual / hourlyRateWest : 0;
+    const availableHoursEastAnnual =
+      hourlyRateEast > 0 ? operationsBudgetEastAnnual / hourlyRateEast : 0;
 
     return {
-      hourlyRate,
-      availableHoursAnnual,
+      hourlyRateWest,
+      hourlyRateEast,
+      operationsBudgetWestAnnual,
+      operationsBudgetEastAnnual,
+      availableHoursWestAnnual,
+      availableHoursEastAnnual,
+      availableHoursAnnual: availableHoursWestAnnual + availableHoursEastAnnual,
       schoolOperationsBudgetAnnual: extraHoursBudgetAnnual,
     };
   }
@@ -221,7 +222,7 @@
     const allocations = computeAllocations(inputs, revenues);
     const lessons = computeLessonsBreakdown(inputs, allocations.lessonsAnnual);
     const salaries = computeSalaryBreakdown(inputs, allocations.fixedSalaryAnnual);
-    const extra = computeExtraHours(inputs, allocations.extraHoursBudgetAnnual);
+    const extra = computeExtraHours(inputs, allocations.extraHoursBudgetAnnual, revenues);
 
     return {
       revenues,

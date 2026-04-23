@@ -12,42 +12,40 @@ No dependencies and no build step are required.
 
 ## Supported inputs
 
-- East/West split mode:
-  - by students and price per area
-  - by percentage of total revenue
-- Revenue parameters:
-  - number of students
-  - cost per module per student
+- Revenue by Region (East/West):
+  - number of students per region
+  - cost per student per module
   - 4 modules per year
-- Global percentages on annual revenue:
-  - fixed employee salaries
-  - fixed operating costs
-  - lessons (with teacher/organization split)
-  - extra employee hours
-  - growth reinvestment
-- Teaching business split:
-  - online lessons (shared total)
-  - seminars (split East/West)
-- Employees:
-  - roles: normal and headmaster
-  - number of people by area (East/West)
-  - percentage split by area and role
-- Extra hours:
-  - single hourly rate
-  - available total hours for school operations (web + marketing + management)
+- Annual Budget (how to spend the money):
+  - % Staff Salaries
+  - % Office & Operations
+  - % Teaching
+  - % Extra Work Hours
+  - % Growth Fund
+- Team Structure:
+  - Regular staff by region
+  - Team leads by region
+  - How salaries are distributed (based on income or living costs)
+- Teaching Program:
+  - Online vs. In-person split
+  - Teacher pay vs. Operations costs (for both online and in-person)
+- Extra Work Hours:
+  - Hourly rate
+  - Budget for website, marketing, admin work
 
 ## Calculation flow
 
-1. Compute annual revenue (East + West + total).
-2. Allocate annual revenue by percentages:
-   - fixed salaries (split East/West)
-   - fixed operating costs (shared)
-   - lessons (shared)
-   - extra hours (shared)
-   - growth reinvestment
-3. Split lesson budget into:
-   - teacher share
-   - organization share
+1. Calculate total annual revenue (East + West + combined).
+2. Divide the money:
+   - Staff salaries (split between East/West)
+   - Office & operations (shared)
+   - Teaching budget (shared)
+   - Extra work hours (shared)
+   - Growth fund
+3. Split teaching budget:
+   - online: how much to teachers, how much to operations
+   - in-person: how much to teachers, how much to operations
+4. Distribute salaries by region and job level
 4. Build teaching business totals:
   - teaching total
   - East/West lesson pools

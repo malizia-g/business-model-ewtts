@@ -6,32 +6,16 @@
   });
 
   const PERCENT_GROUPS = {
-    revenueSplit: {
-      label: "Revenue split",
-      fields: ["eastRevenuePct", "westRevenuePct"],
-      badgeId: "revenueSplitSum",
-      active: function (splitMode) {
-        return splitMode === "percentage";
-      },
-    },
     globalAllocation: {
-      label: "Global allocation",
+      label: "Budget breakdown",
       fields: ["fixedSalaryPct", "fixedOpsPct", "lessonsPct", "extraHoursPct", "reinvestPct"],
       badgeId: "globalAllocationSum",
       active: function () {
         return true;
       },
     },
-    lessonsSplit: {
-      label: "Lesson split",
-      fields: ["teacherPctInLessons", "orgPctInLessons"],
-      badgeId: "lessonsSplitSum",
-      active: function () {
-        return true;
-      },
-    },
     teachingSplit: {
-      label: "Teaching split",
+      label: "Online vs in-person",
       fields: ["onlineLessonsPct", "seminarsPct"],
       badgeId: "teachingSplitSum",
       active: function () {
@@ -39,7 +23,7 @@
       },
     },
     onlineLessonAllocation: {
-      label: "Online lesson allocation",
+      label: "Online cost split",
       fields: ["onlineTeachingPct", "onlineOrgPct"],
       badgeId: "onlineLessonAllocationSum",
       active: function () {
@@ -47,7 +31,7 @@
       },
     },
     seminarAllocation: {
-      label: "Seminar allocation",
+      label: "In-person cost split",
       fields: ["seminarTeachingPct", "seminarOrgPct"],
       badgeId: "seminarAllocationSum",
       active: function () {
@@ -55,7 +39,7 @@
       },
     },
     salaryAreaSplit: {
-      label: "Salary area split",
+      label: "Regional salary split",
       fields: ["salaryAreaEastPct", "salaryAreaWestPct"],
       badgeId: "salaryAreaSplitSum",
       active: function () {
@@ -63,7 +47,7 @@
       },
     },
     salaryRoleEastSplit: {
-      label: "Salary role split East",
+      label: "East job roles",
       fields: ["salaryRoleNormalEastPct", "salaryRoleHeadEastPct"],
       badgeId: "salaryRoleEastSplitSum",
       active: function () {
@@ -71,7 +55,7 @@
       },
     },
     salaryRoleWestSplit: {
-      label: "Salary role split West",
+      label: "West job roles",
       fields: ["salaryRoleNormalWestPct", "salaryRoleHeadWestPct"],
       badgeId: "salaryRoleWestSplitSum",
       active: function () {
@@ -81,23 +65,16 @@
   };
 
   const defaults = {
-    splitMode: "students",
     studentsEast: 7,
     studentsWest: 15,
     priceEast: 500,
-    priceWest: 500,
-    studentsTotal: 22,
-    avgPrice: 500,
-    eastRevenuePct: 50,
-    westRevenuePct: 50,
+    priceWest: 650,
     fixedSalaryPct: 30,
     fixedOpsPct: 10,
     lessonsPct: 25,
-    extraHoursPct: 15,
-    reinvestPct: 20,
-    teacherPctInLessons: 70,
-    orgPctInLessons: 30,
-    salaryAreaMode: "costOfLiving",
+    extraHoursPct: 20,
+    reinvestPct: 15,
+    salaryAreaMode: "students",
     costOfLivingWestPct: 65,
     normalEastCount: 2,
     headEastCount: 1,
@@ -115,8 +92,12 @@
     onlineOrgPct: 30,
     seminarTeachingPct: 70,
     seminarOrgPct: 30,
-    hourlyRate: 25,
+    hourlyRateWest: 60,
+    hourlyRateEast: 40,
   };
+
+  const STORAGE_KEY = "businessModel.config.v1";
+  const EXPORTED_SCHEMA_VERSION = 1;
 
   const COST_OF_LIVING_SPLIT = {
     east: 35,
@@ -128,27 +109,19 @@
   }
 
   function readForm() {
-    const splitMode = document.querySelector('input[name="splitMode"]:checked').value;
     const salaryAreaMode = document.querySelector('input[name="salaryAreaMode"]:checked').value;
 
     const base = {
-      splitMode,
       salaryAreaMode,
       studentsEast: $("studentsEast").value,
       studentsWest: $("studentsWest").value,
       priceEast: $("priceEast").value,
       priceWest: $("priceWest").value,
-      studentsTotal: $("studentsTotal").value,
-      avgPrice: $("avgPrice").value,
-      eastRevenuePct: $("eastRevenuePct").value,
-      westRevenuePct: $("westRevenuePct").value,
       fixedSalaryPct: $("fixedSalaryPct").value,
       fixedOpsPct: $("fixedOpsPct").value,
       lessonsPct: $("lessonsPct").value,
       extraHoursPct: $("extraHoursPct").value,
       reinvestPct: $("reinvestPct").value,
-      teacherPctInLessons: $("teacherPctInLessons").value,
-      orgPctInLessons: $("orgPctInLessons").value,
       costOfLivingWestPct: $("costOfLivingWestPct").value,
       normalEastCount: $("normalEastCount").value,
       headEastCount: $("headEastCount").value,
@@ -166,10 +139,98 @@
       onlineOrgPct: $("onlineOrgPct").value,
       seminarTeachingPct: $("seminarTeachingPct").value,
       seminarOrgPct: $("seminarOrgPct").value,
-      hourlyRate: $("hourlyRate").value,
+      hourlyRateWest: $("hourlyRateWest").value,
+      hourlyRateEast: $("hourlyRateEast").value,
     };
 
     return base;
+  }
+
+  function normalizeConfig(config) {
+    const normalized = {};
+
+    Object.keys(defaults).forEach(function (key) {
+      if (key === "salaryAreaMode") {
+        normalized[key] = config[key] === "costOfLiving" ? "costOfLiving" : "students";
+        return;
+      }
+
+      const numericValue = Number(config[key]);
+      normalized[key] = Number.isFinite(numericValue) ? numericValue : defaults[key];
+    });
+
+    return normalized;
+  }
+
+  function setFormFromConfig(config) {
+    const normalized = normalizeConfig(config || {});
+
+    Object.keys(defaults).forEach(function (key) {
+      const el = $(key);
+      if (el) {
+        el.value = normalized[key];
+      }
+    });
+
+    const modeSelector =
+      'input[name="salaryAreaMode"][value="' + normalized.salaryAreaMode + '"]';
+    const selectedMode = document.querySelector(modeSelector);
+    if (selectedMode) {
+      selectedMode.checked = true;
+    }
+
+    updateAllGroupBadges();
+  }
+
+  function buildExportPayload() {
+    return {
+      schemaVersion: EXPORTED_SCHEMA_VERSION,
+      app: "business-model-ewtts",
+      exportedAt: new Date().toISOString(),
+      config: normalizeConfig(readForm()),
+    };
+  }
+
+  function saveCurrentConfig() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(buildExportPayload()));
+    } catch (error) {
+      // Ignore quota/private mode errors to keep the simulator usable.
+    }
+  }
+
+  function loadSavedConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return false;
+      }
+
+      const parsed = JSON.parse(raw);
+      const importedConfig = parsed && typeof parsed === "object" ? parsed.config || parsed : null;
+
+      if (!importedConfig || typeof importedConfig !== "object") {
+        return false;
+      }
+
+      setFormFromConfig(importedConfig);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function parseImportedConfigText(text) {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("Invalid JSON configuration format.");
+    }
+
+    if (parsed.config && typeof parsed.config === "object") {
+      return parsed.config;
+    }
+
+    return parsed;
   }
 
   function fmt(value) {
@@ -210,7 +271,7 @@
     }
 
     label.textContent =
-      "East " + derived.eastPct.toFixed(2) + "% | West " + derived.westPct.toFixed(2) + "%";
+      "West " + derived.westPct.toFixed(2) + "% | East " + derived.eastPct.toFixed(2) + "%";
   }
 
   function deriveSalaryAreaSplit(form) {
@@ -229,13 +290,8 @@
     let eastBase = 0;
     let westBase = 0;
 
-    if (form.splitMode === "students") {
-      eastBase = asNumber(form.studentsEast) * asNumber(form.priceEast);
-      westBase = asNumber(form.studentsWest) * asNumber(form.priceWest);
-    } else {
-      eastBase = asNumber(form.eastRevenuePct);
-      westBase = asNumber(form.westRevenuePct);
-    }
+    eastBase = asNumber(form.studentsEast) * asNumber(form.priceEast);
+    westBase = asNumber(form.studentsWest) * asNumber(form.priceWest);
 
     const total = eastBase + westBase;
     if (total <= 0) {
@@ -253,9 +309,7 @@
       eastPct,
       westPct,
       note:
-        form.splitMode === "students"
-          ? "Income-contribution split active: fixed salaries follow East/West students multiplied by area price."
-          : "Income-contribution split uses the East/West revenue ratio because total-student mode is active.",
+        "Salaries follow school income from each region."
     };
   }
 
@@ -281,11 +335,9 @@
     const modulesPerYear = 4;
 
     const revenueTotalAnnual =
-      form.splitMode === "students"
-        ? (asNumber(form.studentsEast) * asNumber(form.priceEast) +
-            asNumber(form.studentsWest) * asNumber(form.priceWest)) *
-          modulesPerYear
-        : asNumber(form.studentsTotal) * asNumber(form.avgPrice) * modulesPerYear;
+      (asNumber(form.studentsEast) * asNumber(form.priceEast) +
+        asNumber(form.studentsWest) * asNumber(form.priceWest)) *
+      modulesPerYear;
 
     const fixedSalaryAnnual = (revenueTotalAnnual * asNumber(form.fixedSalaryPct)) / 100;
     const lessonsAnnual = (revenueTotalAnnual * asNumber(form.lessonsPct)) / 100;
@@ -301,12 +353,6 @@
     const prepared = applyDerivedSalaryAreaSplit();
     const form = prepared.form;
     const base = computeLiveBaseAmounts(form);
-
-    const eastRevenueAnnual = (base.revenueTotalAnnual * asNumber(form.eastRevenuePct)) / 100;
-    const westRevenueAnnual = (base.revenueTotalAnnual * asNumber(form.westRevenuePct)) / 100;
-
-    setPercentEuroHint("eastRevenuePctEuro", "Approx. " + fmt(eastRevenueAnnual) + " / year");
-    setPercentEuroHint("westRevenuePctEuro", "Approx. " + fmt(westRevenueAnnual) + " / year");
 
     setPercentEuroHint(
       "fixedSalaryPctEuro",
@@ -329,10 +375,6 @@
       "Approx. " + fmt((base.revenueTotalAnnual * asNumber(form.reinvestPct)) / 100) + " / year"
     );
 
-    const teacherAnnual = (base.lessonsAnnual * asNumber(form.teacherPctInLessons)) / 100;
-    const orgAnnual = (base.lessonsAnnual * asNumber(form.orgPctInLessons)) / 100;
-    setPercentEuroHint("teacherPctInLessonsEuro", "Approx. " + fmt(teacherAnnual) + " / year");
-    setPercentEuroHint("orgPctInLessonsEuro", "Approx. " + fmt(orgAnnual) + " / year");
     setPercentEuroHint(
       "onlineLessonsPctEuro",
       "Approx. " + fmt((base.lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100) + " / year"
@@ -392,14 +434,8 @@
   }
 
   function updateGroupTotals(form, base) {
-    const eastRevenueAnnual =
-      form.splitMode === "students"
-        ? asNumber(form.studentsEast) * asNumber(form.priceEast) * 4
-        : (base.revenueTotalAnnual * asNumber(form.eastRevenuePct)) / 100;
-    const westRevenueAnnual =
-      form.splitMode === "students"
-        ? asNumber(form.studentsWest) * asNumber(form.priceWest) * 4
-        : (base.revenueTotalAnnual * asNumber(form.westRevenuePct)) / 100;
+    const eastRevenueAnnual = asNumber(form.studentsEast) * asNumber(form.priceEast) * 4;
+    const westRevenueAnnual = asNumber(form.studentsWest) * asNumber(form.priceWest) * 4;
 
     const fixedSalaryAnnual = (base.revenueTotalAnnual * asNumber(form.fixedSalaryPct)) / 100;
     const fixedOpsAnnual = (base.revenueTotalAnnual * asNumber(form.fixedOpsPct)) / 100;
@@ -438,15 +474,27 @@
     const seminarsWestAnnual =
       totalRevenueAnnual > 0 ? (seminarsAnnual * westRevenueAnnual) / totalRevenueAnnual : seminarsAnnual / 2;
 
-    const hourlyRate = asNumber(form.hourlyRate);
-    const availableExtraHours = hourlyRate > 0 ? extraHoursBudgetAnnual / hourlyRate : 0;
+    const hourlyRateWest = asNumber(form.hourlyRateWest);
+    const hourlyRateEast = asNumber(form.hourlyRateEast);
+    const operationsBudgetWestAnnual =
+      totalRevenueAnnual > 0
+        ? (extraHoursBudgetAnnual * westRevenueAnnual) / totalRevenueAnnual
+        : extraHoursBudgetAnnual / 2;
+    const operationsBudgetEastAnnual =
+      totalRevenueAnnual > 0
+        ? (extraHoursBudgetAnnual * eastRevenueAnnual) / totalRevenueAnnual
+        : extraHoursBudgetAnnual / 2;
+    const availableHoursWest =
+      hourlyRateWest > 0 ? operationsBudgetWestAnnual / hourlyRateWest : 0;
+    const availableHoursEast =
+      hourlyRateEast > 0 ? operationsBudgetEastAnnual / hourlyRateEast : 0;
 
     setGroupTotalText(
       "group1TotalsText",
-      "East " +
-        fmt(eastRevenueAnnual) +
-        " | West " +
+      "West " +
         fmt(westRevenueAnnual) +
+        " | East " +
+        fmt(eastRevenueAnnual) +
         " | Total " +
         fmt(base.revenueTotalAnnual)
     );
@@ -469,35 +517,35 @@
       "group3TotalsText",
       "Salary pool " +
         fmt(fixedSalaryAnnual) +
-        " | East area " +
-        fmt(eastAreaAnnual) +
         " | West area " +
-        fmt(westAreaAnnual)
+        fmt(westAreaAnnual) +
+        " | East area " +
+        fmt(eastAreaAnnual)
     );
 
     setGroupTotalText(
       "normalRoleSubtotalText",
-      "Normal subtotal: East " +
-        fmt(normalEastAnnual) +
-        " (" +
-        fmt(normalEastPerEmployee) +
-        "/employee) | West " +
+      "Normal subtotal: West " +
         fmt(normalWestAnnual) +
         " (" +
         fmt(normalWestPerEmployee) +
+        "/employee) | East " +
+        fmt(normalEastAnnual) +
+        " (" +
+        fmt(normalEastPerEmployee) +
         "/employee)"
     );
 
     setGroupTotalText(
       "headRoleSubtotalText",
-      "Headmaster subtotal: East " +
-        fmt(headEastAnnual) +
-        " (" +
-        fmt(headEastPerEmployee) +
-        "/employee) | West " +
+      "Headmaster subtotal: West " +
         fmt(headWestAnnual) +
         " (" +
         fmt(headWestPerEmployee) +
+        "/employee) | East " +
+        fmt(headEastAnnual) +
+        " (" +
+        fmt(headEastPerEmployee) +
         "/employee)"
     );
 
@@ -505,20 +553,20 @@
       "group4TotalsText",
       "Teaching total " +
         fmt(lessonsAnnual) +
-        " | East lesson pool " +
-        fmt(teachingEastAnnual) +
         " | West lesson pool " +
-        fmt(teachingWestAnnual)
+        fmt(teachingWestAnnual) +
+        " | East lesson pool " +
+        fmt(teachingEastAnnual)
     );
 
     setGroupTotalText(
       "group4SubtotalsText",
       "Online lessons (shared) " +
         fmt(onlineLessonsAnnual) +
-        " | Seminars East " +
-        fmt(seminarsEastAnnual) +
         " | Seminars West " +
-        fmt(seminarsWestAnnual)
+        fmt(seminarsWestAnnual) +
+        " | Seminars East " +
+        fmt(seminarsEastAnnual)
     );
 
     setGroupTotalText(
@@ -535,38 +583,27 @@
 
     setGroupTotalText(
       "group5TotalsText",
-      "School operations budget " +
-        fmt(extraHoursBudgetAnnual) +
-        " | Available hours " +
-        availableExtraHours.toFixed(2) +
+      "Operations budget West " +
+        fmt(operationsBudgetWestAnnual) +
+        " | East " +
+        fmt(operationsBudgetEastAnnual)
+    );
+
+    setGroupTotalText(
+      "group5SubtotalsText",
+      "Available hours West " +
+        availableHoursWest.toFixed(2) +
+        " h | East " +
+        availableHoursEast.toFixed(2) +
         " h"
     );
   }
 
-  function setModeUI(mode) {
-    const studentsFields = $("studentsModeFields");
-    const percentageFields = $("percentageModeFields");
-
-    if (mode === "students") {
-      studentsFields.classList.remove("hidden");
-      percentageFields.classList.add("hidden");
-      return;
-    }
-
-    studentsFields.classList.add("hidden");
-    percentageFields.classList.remove("hidden");
-  }
-
-  function getSplitMode() {
-    return document.querySelector('input[name="splitMode"]:checked').value;
-  }
-
   function updateGroupBadge(groupKey) {
     const group = PERCENT_GROUPS[groupKey];
-    const splitMode = getSplitMode();
     const badge = $(group.badgeId);
 
-    if (!group.active(splitMode)) {
+    if (!group.active()) {
       badge.textContent = group.label + " total: inactive";
       badge.classList.remove("sum-ok", "sum-error");
       return;
@@ -607,12 +644,13 @@
     syncBinarySplit("onlineLessonsPct", "seminarsPct");
     syncBinarySplit("onlineTeachingPct", "onlineOrgPct");
     syncBinarySplit("seminarTeachingPct", "seminarOrgPct");
+    syncBinarySplit("salaryRoleNormalEastPct", "salaryRoleHeadEastPct");
+    syncBinarySplit("salaryRoleNormalWestPct", "salaryRoleHeadWestPct");
   }
 
   function autoBalanceGroup(groupKey) {
     const group = PERCENT_GROUPS[groupKey];
-    const splitMode = getSplitMode();
-    if (!group || !group.active(splitMode)) {
+    if (!group || !group.active()) {
       return;
     }
 
@@ -624,12 +662,12 @@
     const remaining = Math.max(0, Math.min(100, 100 - sumOthers));
     $(lastFieldId).value = remaining.toFixed(2);
     updateAllGroupBadges();
+    saveCurrentConfig();
   }
 
   function validatePercentTotals() {
-    const splitMode = getSplitMode();
     const groupsToCheck = Object.keys(PERCENT_GROUPS).filter(function (key) {
-      return PERCENT_GROUPS[key].active(splitMode);
+      return PERCENT_GROUPS[key].active();
     });
 
     for (let i = 0; i < groupsToCheck.length; i += 1) {
@@ -668,7 +706,7 @@
       ["Total annual revenue", fmt(data.revenues.revenueTotalAnnual)],
       ["Fixed salary pool", fmt(data.allocations.fixedSalaryAnnual)],
       ["Growth reinvestment", fmt(data.allocations.reinvestAnnual)],
-      ["School operations available hours", availableHours.toFixed(2) + " h"],
+      ["School operations available hours (W+E)", availableHours.toFixed(2) + " h"],
     ];
 
     kpiGrid.innerHTML = cards
@@ -745,10 +783,10 @@
           fmt(row[1].annual) +
           "</td>" +
           "<td>" +
-          fmt(regional.east) +
+          fmt(regional.west) +
           "</td>" +
           "<td>" +
-          fmt(regional.west) +
+          fmt(regional.east) +
           "</td>" +
           "<td>" +
           fmt(row[1].module) +
@@ -777,16 +815,16 @@
           row[0] +
           "</td>" +
           "<td>" +
-          fmt(row[1]) +
-          "</td>" +
-          "<td>" +
           fmt(row[2]) +
           "</td>" +
           "<td>" +
-          fmt(row[3]) +
+          fmt(row[1]) +
           "</td>" +
           "<td>" +
           fmt(row[4]) +
+          "</td>" +
+          "<td>" +
+          fmt(row[3]) +
           "</td>" +
           "</tr>"
         );
@@ -796,10 +834,16 @@
 
   function renderExtraBreakdown(data) {
     const e = data.extra;
-    const rows = [["Web + Marketing + Management", e.availableHoursAnnual, e.hourlyRate, e.schoolOperationsBudgetAnnual]];
+    const rows = [
+      ["West operations", e.availableHoursWestAnnual, e.hourlyRateWest, e.operationsBudgetWestAnnual],
+      ["East operations", e.availableHoursEastAnnual, e.hourlyRateEast, e.operationsBudgetEastAnnual],
+      ["Total", e.availableHoursAnnual, "-", e.schoolOperationsBudgetAnnual],
+    ];
 
     $("extraBreakdownBody").innerHTML = rows
       .map(function (row) {
+        const hourlyRateCell = typeof row[2] === "number" ? fmt(row[2]) + "/h" : row[2];
+
         return (
           "<tr>" +
           "<td>" +
@@ -810,7 +854,7 @@
           " h" +
           "</td>" +
           "<td>" +
-          fmt(row[2]) + "/h" +
+          hourlyRateCell +
           "</td>" +
           "<td>" +
           fmt(row[3]) +
@@ -821,9 +865,407 @@
       .join("");
   }
 
+  var _budgetChartInstance = null;
+  var _salaryOpsRadarChartInstance = null;
+  var _module4ChartInstance = null;
+  var _regionalCommonChartInstance = null;
+
+  function renderBudgetChart(data) {
+    var alloc = data.allocations;
+    var total = alloc.fixedSalaryAnnual + alloc.fixedOpsAnnual + alloc.lessonsAnnual +
+      alloc.extraHoursBudgetAnnual + alloc.reinvestAnnual;
+
+    var slices = [
+      { label: "Staff Salaries",        value: alloc.fixedSalaryAnnual,      color: "#2e6f40" },
+      { label: "Office & Operations",   value: alloc.fixedOpsAnnual,         color: "#d4a64d" },
+      { label: "Teaching & Seminars",   value: alloc.lessonsAnnual,          color: "#5a9e72" },
+      { label: "Extra Work Hours",      value: alloc.extraHoursBudgetAnnual, color: "#829dc0" },
+      { label: "Growth Fund",           value: alloc.reinvestAnnual,         color: "#c4845a" },
+    ];
+
+    if (_budgetChartInstance) {
+      _budgetChartInstance.destroy();
+      _budgetChartInstance = null;
+    }
+
+    var ctx = $("budgetChart").getContext("2d");
+    _budgetChartInstance = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: slices.map(function (s) { return s.label; }),
+        datasets: [{
+          data: slices.map(function (s) { return s.value; }),
+          backgroundColor: slices.map(function (s) { return s.color; }),
+          hoverBackgroundColor: slices.map(function (s) { return s.color + "cc"; }),
+          borderColor: "#fff",
+          borderWidth: 3,
+          hoverOffset: 10,
+        }],
+      },
+      options: {
+        responsive: true,
+        cutout: "62%",
+        animation: { animateScale: true, duration: 700 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                var val = context.parsed;
+                var pct = total > 0 ? ((val / total) * 100).toFixed(1) : "0.0";
+                return " " + context.label + ": " + euro.format(val) + "  (" + pct + "%)";
+              },
+            },
+          },
+        },
+      },
+    });
+
+    var legendEl = $("budgetChartLegend");
+    legendEl.innerHTML = slices
+      .map(function (s) {
+        var pct = total > 0 ? ((s.value / total) * 100).toFixed(1) : "0.0";
+        return (
+          '<div class="chart-legend-item">' +
+          '<span class="chart-legend-dot" style="background:' + s.color + '"></span>' +
+          '<span class="chart-legend-label">' + s.label + '</span>' +
+          '<span class="chart-legend-pct">' + pct + '%</span>' +
+          '<span class="chart-legend-eur">' + euro.format(s.value) + '</span>' +
+          '</div>'
+        );
+      })
+      .join("");
+  }
+
+  function renderSalaryOpsRadarChart(data) {
+    var s = data.salaries;
+    var e = data.extra;
+    var salaryExtraTotal = Math.max(
+      data.allocations.fixedSalaryAnnual + data.allocations.extraHoursBudgetAnnual,
+      1
+    );
+
+    var axis = [
+      {
+        label: "Regular staff salaries",
+        west: s.westNormalTotal,
+        east: s.eastNormalTotal,
+      },
+      {
+        label: "Leadership salaries",
+        west: s.westHeadTotal,
+        east: s.eastHeadTotal,
+      },
+      {
+        label: "Extra work budget",
+        west: e.operationsBudgetWestAnnual,
+        east: e.operationsBudgetEastAnnual,
+      },
+    ];
+
+    var westNormalized = axis.map(function (a) {
+      return (a.west / salaryExtraTotal) * 100;
+    });
+    var eastNormalized = axis.map(function (a) {
+      return (a.east / salaryExtraTotal) * 100;
+    });
+
+    var maxRadarValue = Math.max(
+      westNormalized[0] || 0,
+      westNormalized[1] || 0,
+      westNormalized[2] || 0,
+      eastNormalized[0] || 0,
+      eastNormalized[1] || 0,
+      eastNormalized[2] || 0,
+      5
+    );
+    var radarMax = Math.ceil(maxRadarValue / 5) * 5;
+    var radarStep = radarMax <= 25 ? 5 : 10;
+
+    if (_salaryOpsRadarChartInstance) {
+      _salaryOpsRadarChartInstance.destroy();
+      _salaryOpsRadarChartInstance = null;
+    }
+
+    var ctx = $("salaryOpsRadarChart").getContext("2d");
+    _salaryOpsRadarChartInstance = new Chart(ctx, {
+      type: "radar",
+      data: {
+        labels: axis.map(function (a) { return a.label; }),
+        datasets: [
+          {
+            label: "West",
+            data: westNormalized,
+            fill: true,
+            backgroundColor: "rgba(37, 79, 125, 0.18)",
+            borderColor: "#254f7d",
+            pointBackgroundColor: "#254f7d",
+            pointBorderColor: "#ffffff",
+            pointRadius: 4,
+            borderWidth: 2,
+          },
+          {
+            label: "East",
+            data: eastNormalized,
+            fill: true,
+            backgroundColor: "rgba(139, 31, 31, 0.18)",
+            borderColor: "#8b1f1f",
+            pointBackgroundColor: "#8b1f1f",
+            pointBorderColor: "#ffffff",
+            pointRadius: 4,
+            borderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        animation: { duration: 700 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                var point = axis[context.dataIndex];
+                var raw = context.dataset.label === "West" ? point.west : point.east;
+                var pct = ((raw / salaryExtraTotal) * 100).toFixed(2);
+                return " " + context.dataset.label + ": " + euro.format(raw) + " (" + pct + "%)";
+              },
+            },
+          },
+        },
+        scales: {
+          r: {
+            beginAtZero: true,
+            max: radarMax,
+            ticks: {
+              stepSize: radarStep,
+              backdropColor: "transparent",
+              callback: function (val) {
+                return val + "%";
+              },
+            },
+            angleLines: { color: "#d9e6d6" },
+            grid: { color: "#dfead9" },
+            pointLabels: { color: "#304132", font: { size: 12 } },
+          },
+        },
+      },
+    });
+
+    var valuesEl = $("salaryOpsRadarValues");
+    valuesEl.innerHTML =
+      '<p class="chart-radar-values-title">Reference: % of total fixed salaries + extra hours budget</p>' +
+      axis
+      .map(function (a) {
+        var westPct = ((a.west / salaryExtraTotal) * 100).toFixed(2);
+        var eastPct = ((a.east / salaryExtraTotal) * 100).toFixed(2);
+        return (
+          '<div class="chart-radar-value-row">' +
+          '<p class="chart-radar-axis">' + a.label + '</p>' +
+          '<p class="chart-radar-side chart-radar-side-west">West: ' + euro.format(a.west) + ' (' + westPct + '%)</p>' +
+          '<p class="chart-radar-side chart-radar-side-east">East: ' + euro.format(a.east) + ' (' + eastPct + '%)</p>' +
+          '</div>' +
+          ''
+        );
+      })
+      .join("");
+  }
+
+  function renderModule4Chart(data) {
+    var form = readForm();
+    var lessonsAnnual = data.allocations.lessonsAnnual;
+    var onlineLessonsAnnual = (lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
+    var seminarsAnnual = (lessonsAnnual * asNumber(form.seminarsPct)) / 100;
+
+    var slices = [
+      {
+        label: "Online teachers",
+        value: (onlineLessonsAnnual * asNumber(form.onlineTeachingPct)) / 100,
+        color: "#4f8a62",
+      },
+      {
+        label: "Online operations",
+        value: (onlineLessonsAnnual * asNumber(form.onlineOrgPct)) / 100,
+        color: "#83b493",
+      },
+      {
+        label: "Seminar teachers",
+        value: (seminarsAnnual * asNumber(form.seminarTeachingPct)) / 100,
+        color: "#c47a3a",
+      },
+      {
+        label: "Seminar operations",
+        value: (seminarsAnnual * asNumber(form.seminarOrgPct)) / 100,
+        color: "#e2ac72",
+      },
+      {
+        label: "Operations (common)",
+        value: data.allocations.fixedOpsAnnual,
+        color: "#4f7a8a",
+      },
+      {
+        label: "Growth (common)",
+        value: data.allocations.reinvestAnnual,
+        color: "#7ea06c",
+      },
+    ];
+
+    var total = slices.reduce(function (acc, s) { return acc + s.value; }, 0);
+
+    if (_module4ChartInstance) {
+      _module4ChartInstance.destroy();
+      _module4ChartInstance = null;
+    }
+
+    var ctx = $("module4Chart").getContext("2d");
+    _module4ChartInstance = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: slices.map(function (s) { return s.label; }),
+        datasets: [{
+          data: slices.map(function (s) { return s.value; }),
+          backgroundColor: slices.map(function (s) { return s.color; }),
+          borderColor: "#fff",
+          borderWidth: 3,
+          hoverOffset: 9,
+        }],
+      },
+      options: {
+        responsive: true,
+        cutout: "58%",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                var v = context.parsed;
+                var pct = total > 0 ? ((v / total) * 100).toFixed(1) : "0.0";
+                return " " + context.label + ": " + euro.format(v) + " (" + pct + "%)";
+              },
+            },
+          },
+        },
+      },
+    });
+
+    var legendEl = $("module4ChartLegend");
+    legendEl.innerHTML = slices
+      .map(function (s) {
+        var pct = total > 0 ? ((s.value / total) * 100).toFixed(1) : "0.0";
+        return (
+          '<div class="chart-legend-item">' +
+          '<span class="chart-legend-dot" style="background:' + s.color + '"></span>' +
+          '<span class="chart-legend-label">' + s.label + '</span>' +
+          '<span class="chart-legend-pct">' + pct + '%</span>' +
+          '<span class="chart-legend-eur">' + euro.format(s.value) + '</span>' +
+          '</div>'
+        );
+      })
+      .join("");
+  }
+
+  function renderRegionalCommonExpensesChart(data) {
+    var form = readForm();
+    var lessonsAnnual = data.allocations.lessonsAnnual;
+    var onlineLessonsAnnual = (lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
+    var seminarsAnnual = (lessonsAnnual * asNumber(form.seminarsPct)) / 100;
+    var totalRevenueAnnual = data.revenues.revenueTotalAnnual;
+
+    var seminarsWestAnnual =
+      totalRevenueAnnual > 0
+        ? (seminarsAnnual * data.revenues.revenueWestAnnual) / totalRevenueAnnual
+        : seminarsAnnual / 2;
+    var seminarsEastAnnual =
+      totalRevenueAnnual > 0
+        ? (seminarsAnnual * data.revenues.revenueEastAnnual) / totalRevenueAnnual
+        : seminarsAnnual / 2;
+
+    var commonBudgetAnnual =
+      data.allocations.fixedOpsAnnual + data.allocations.reinvestAnnual + onlineLessonsAnnual;
+    var westDedicatedAnnual =
+      data.salaries.westAreaTotal + data.extra.operationsBudgetWestAnnual + seminarsWestAnnual;
+    var eastDedicatedAnnual =
+      data.salaries.eastAreaTotal + data.extra.operationsBudgetEastAnnual + seminarsEastAnnual;
+
+    var slices = [
+      {
+        label: "Common budget",
+        value: commonBudgetAnnual,
+        color: "#6c8f62",
+      },
+      {
+        label: "West dedicated",
+        value: westDedicatedAnnual,
+        color: "#2c6ea3",
+      },
+      {
+        label: "East dedicated",
+        value: eastDedicatedAnnual,
+        color: "#b34747",
+      },
+    ];
+
+    var total = slices.reduce(function (acc, s) { return acc + s.value; }, 0);
+
+    if (_regionalCommonChartInstance) {
+      _regionalCommonChartInstance.destroy();
+      _regionalCommonChartInstance = null;
+    }
+
+    var ctx = $("regionalCommonChart").getContext("2d");
+    _regionalCommonChartInstance = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: slices.map(function (s) { return s.label; }),
+        datasets: [{
+          data: slices.map(function (s) { return s.value; }),
+          backgroundColor: slices.map(function (s) { return s.color; }),
+          borderColor: "#fff",
+          borderWidth: 3,
+          hoverOffset: 9,
+        }],
+      },
+      options: {
+        responsive: true,
+        cutout: "58%",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                var v = context.parsed;
+                var pct = total > 0 ? ((v / total) * 100).toFixed(1) : "0.0";
+                return " " + context.label + ": " + euro.format(v) + " (" + pct + "%)";
+              },
+            },
+          },
+        },
+      },
+    });
+
+    var legendEl = $("regionalCommonChartLegend");
+    legendEl.innerHTML = slices
+      .map(function (s) {
+        var pct = total > 0 ? ((s.value / total) * 100).toFixed(1) : "0.0";
+        return (
+          '<div class="chart-legend-item">' +
+          '<span class="chart-legend-dot" style="background:' + s.color + '"></span>' +
+          '<span class="chart-legend-label">' + s.label + '</span>' +
+          '<span class="chart-legend-pct">' + pct + '%</span>' +
+          '<span class="chart-legend-eur">' + euro.format(s.value) + '</span>' +
+          '</div>'
+        );
+      })
+      .join("");
+  }
+
   function renderAll(data) {
     clearError();
     renderKpi(data);
+    renderBudgetChart(data);
+    renderSalaryOpsRadarChart(data);
+    renderModule4Chart(data);
+    renderRegionalCommonExpensesChart(data);
     renderPeriodTable(data);
     renderSalaryBreakdown(data);
     renderExtraBreakdown(data);
@@ -831,65 +1273,64 @@
   }
 
   function applyDefaults() {
-    Object.keys(defaults).forEach(function (key) {
-      const el = $(key);
-      if (el) {
-        el.value = defaults[key];
-      }
+    setFormFromConfig(defaults);
+  }
+
+  function exportConfigToFile() {
+    const payload = buildExportPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
     });
 
-    document.querySelector('input[name="splitMode"][value="students"]').checked = true;
-    document.querySelector('input[name="salaryAreaMode"][value="costOfLiving"]').checked = true;
-    $("costOfLivingWestPct").value = defaults.costOfLivingWestPct;
-    setModeUI("students");
-    updateAllGroupBadges();
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
+
+    link.href = url;
+    link.download = "business-model-config-" + stamp + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importConfigFromFile(file) {
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      try {
+        const importedConfig = parseImportedConfigText(String(event.target.result || ""));
+        setFormFromConfig(importedConfig);
+        saveCurrentConfig();
+        clearError();
+        $("results").classList.add("hidden");
+      } catch (error) {
+        showError(error.message || "Unable to import the selected JSON configuration.");
+      }
+    };
+
+    reader.onerror = function () {
+      showError("Unable to read the selected file.");
+    };
+
+    reader.readAsText(file);
   }
 
   function wireEvents() {
-    document.querySelectorAll('input[name="splitMode"]').forEach(function (radio) {
-      radio.addEventListener("change", function (e) {
-        setModeUI(e.target.value);
-        updateAllGroupBadges();
-      });
+    const persistAfterUpdate = function () {
+      updateAllGroupBadges();
+      saveCurrentConfig();
+    };
+
+    document.querySelectorAll('input[type="number"], input[type="range"]').forEach(function (input) {
+      input.addEventListener("input", persistAfterUpdate);
     });
 
     document.querySelectorAll('input[name="salaryAreaMode"]').forEach(function (radio) {
-      radio.addEventListener("change", function () {
-        updateAllGroupBadges();
-      });
-    });
-
-    $("costOfLivingWestPct").addEventListener("input", function () {
-      if (getSalaryAreaMode() === "costOfLiving") {
-        updateAllGroupBadges();
-      }
-    });
-
-    ["onlineLessonsPct", "onlineTeachingPct", "seminarTeachingPct"].forEach(function (fieldId) {
-      $(fieldId).addEventListener("input", updateAllGroupBadges);
-    });
-
-    Object.keys(PERCENT_GROUPS).forEach(function (groupKey) {
-      const group = PERCENT_GROUPS[groupKey];
-      group.fields.forEach(function (fieldId) {
-        $(fieldId).addEventListener("input", updateAllGroupBadges);
-      });
-    });
-
-    [
-      "studentsEast",
-      "studentsWest",
-      "priceEast",
-      "priceWest",
-      "studentsTotal",
-      "avgPrice",
-      "normalEastCount",
-      "headEastCount",
-      "normalWestCount",
-      "headWestCount",
-      "hourlyRate",
-    ].forEach(function (fieldId) {
-      $(fieldId).addEventListener("input", updateAllGroupBadges);
+      radio.addEventListener("change", persistAfterUpdate);
     });
 
     document.querySelectorAll("[data-balance-target]").forEach(function (button) {
@@ -911,11 +1352,29 @@
 
     $("resetBtn").addEventListener("click", function () {
       applyDefaults();
+      saveCurrentConfig();
       clearError();
       $("results").classList.add("hidden");
     });
+
+    $("exportBtn").addEventListener("click", function () {
+      exportConfigToFile();
+    });
+
+    $("importBtn").addEventListener("click", function () {
+      $("importFileInput").click();
+    });
+
+    $("importFileInput").addEventListener("change", function (event) {
+      const selectedFile = event.target.files && event.target.files[0];
+      importConfigFromFile(selectedFile);
+      event.target.value = "";
+    });
   }
 
-  applyDefaults();
+  if (!loadSavedConfig()) {
+    applyDefaults();
+  }
   wireEvents();
+  saveCurrentConfig();
 })();
