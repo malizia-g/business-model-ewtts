@@ -1330,9 +1330,28 @@
     });
   }
 
+  function injectTooltips() {
+    if (typeof FIELD_TOOLTIPS === "undefined") { return; }
+    Object.keys(FIELD_TOOLTIPS).forEach(function (id) {
+      var input = $(id);
+      if (!input) { return; }
+      var label = input.closest("label");
+      if (!label) { return; }
+      var icon = document.createElement("span");
+      icon.className = "tooltip-icon";
+      icon.setAttribute("data-tooltip", FIELD_TOOLTIPS[id]);
+      icon.setAttribute("aria-label", FIELD_TOOLTIPS[id]);
+      icon.textContent = "?";
+      icon.addEventListener("click", function (e) { e.preventDefault(); });
+      var anchor = label.querySelector("input, div, select");
+      label.insertBefore(icon, anchor || null);
+    });
+  }
+
   if (!loadSavedConfig()) {
     applyDefaults();
   }
   wireEvents();
+  injectTooltips();
   saveCurrentConfig();
 })();
