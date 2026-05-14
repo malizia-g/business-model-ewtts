@@ -135,7 +135,7 @@
             <small id="lessonsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
           </label>
           <label class="shared-field">
-            % Extra Work Hours
+            % Extra Activities Budget
             <input id="extraHoursPct" class="percent-input" type="number" min="0" max="100" value="20" />
             <small id="extraHoursPctEuro" class="percent-euro">Approx. €0.00 / year</small>
           </label>
@@ -160,7 +160,7 @@
         <div class="group-total">
           <p class="group-total-title">Annual budget breakdown</p>
           <p id="group2TotalsText" class="group-total-value">
-            Staff €0.00 | Operations €0.00 | Teaching €0.00 | Extra Hours €0.00 | Growth €0.00
+            Staff €0.00 | Operations €0.00 | Teaching €0.00 | Activities €0.00 | Reserve €0.00
           </p>
         </div>
       </section>
@@ -359,6 +359,8 @@
         <p id="errorBox" class="error hidden"></p>
         <div id="results" class="results hidden">
 
+          <div id="keyMetrics" class="key-metrics"></div>
+
           <div class="chart-pair">
             <div class="chart-section">
               <h3>Teaching Budget</h3>
@@ -411,54 +413,6 @@
                 <div id="regionalCommonChartLegend" class="chart-legend"></div>
               </div>
             </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Annual (€)</th>
-                  <th>Annual West (€)</th>
-                  <th>Annual East (€)</th>
-                  <th>Per module (4 months) (€)</th>
-                  <th>Monthly (€)</th>
-                </tr>
-              </thead>
-              <tbody id="resultsTableBody"></tbody>
-            </table>
-          </div>
-
-          <h3>Salary breakdown (€ annual)</h3>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Role</th>
-                  <th>Annual West</th>
-                  <th>Annual East</th>
-                  <th>€ per West employee</th>
-                  <th>€ per East employee</th>
-                </tr>
-              </thead>
-              <tbody id="salaryBreakdownBody"></tbody>
-            </table>
-          </div>
-
-          <h3>School operations extra-hours breakdown (€ annual)</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Work type</th>
-                  <th>Available hours</th>
-                  <th>Hourly rate</th>
-                  <th>Budget</th>
-                </tr>
-              </thead>
-              <tbody id="extraBreakdownBody"></tbody>
-            </table>
           </div>
         </div>
       </section>
