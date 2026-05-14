@@ -776,6 +776,24 @@ th {
 
 /* ── Budget doughnut chart ─────────────────────────────────── */
 
+.chart-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 18px;
+  align-items: start;
+}
+
+.chart-pair .chart-section {
+  margin-bottom: 0;
+}
+
+@media (max-width: 800px) {
+  .chart-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
 .chart-section {
   margin-bottom: 18px;
 }

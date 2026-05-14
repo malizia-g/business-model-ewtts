@@ -140,7 +140,7 @@
             <small id="extraHoursPctEuro" class="percent-euro">Approx. €0.00 / year</small>
           </label>
           <label class="shared-field">
-            % Growth Fund
+            % Growth Fund + Fixed Costs
             <input id="reinvestPct" class="percent-input" type="number" min="0" max="100" value="15" />
             <small id="reinvestPctEuro" class="percent-euro">Approx. €0.00 / year</small>
           </label>
@@ -359,20 +359,25 @@
         <p id="errorBox" class="error hidden"></p>
         <div id="results" class="results hidden">
 
-          <div class="teaching-result-block">
-            <h3>5) Teaching Program (auto-calculated)</h3>
-            <div id="teachingBreakdownContent" class="teaching-breakdown-content"></div>
-          </div>
-
-          <div class="kpi-grid" id="kpiGrid"></div>
-
-          <div class="chart-section">
-            <h3>Annual budget breakdown</h3>
-            <div class="chart-layout">
-              <div class="chart-canvas-wrap">
-                <canvas id="budgetChart"></canvas>
+          <div class="chart-pair">
+            <div class="chart-section">
+              <h3>Teaching Budget</h3>
+              <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                  <canvas id="teachingBudgetChart"></canvas>
+                </div>
+                <div id="teachingBudgetLegend" class="chart-legend"></div>
               </div>
-              <div id="budgetChartLegend" class="chart-legend"></div>
+            </div>
+
+            <div class="chart-section">
+              <h3>Annual budget breakdown</h3>
+              <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                  <canvas id="budgetChart"></canvas>
+                </div>
+                <div id="budgetChartLegend" class="chart-legend"></div>
+              </div>
             </div>
           </div>
 
@@ -386,23 +391,25 @@
             </div>
           </div>
 
-          <div class="chart-section">
-            <h3>East/West common budget</h3>
-            <div class="chart-layout">
-              <div class="chart-canvas-wrap">
-                <canvas id="module4Chart"></canvas>
+          <div class="chart-pair">
+            <div class="chart-section">
+              <h3>East/West common budget</h3>
+              <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                  <canvas id="module4Chart"></canvas>
+                </div>
+                <div id="module4ChartLegend" class="chart-legend"></div>
               </div>
-              <div id="module4ChartLegend" class="chart-legend"></div>
             </div>
-          </div>
 
-          <div class="chart-section">
-            <h3>Regional and common expenses</h3>
-            <div class="chart-layout">
-              <div class="chart-canvas-wrap">
-                <canvas id="regionalCommonChart"></canvas>
+            <div class="chart-section">
+              <h3>Regional and common expenses</h3>
+              <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                  <canvas id="regionalCommonChart"></canvas>
+                </div>
+                <div id="regionalCommonChartLegend" class="chart-legend"></div>
               </div>
-              <div id="regionalCommonChartLegend" class="chart-legend"></div>
             </div>
           </div>
 
