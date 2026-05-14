@@ -1343,8 +1343,17 @@
       icon.setAttribute("aria-label", FIELD_TOOLTIPS[id]);
       icon.textContent = "?";
       icon.addEventListener("click", function (e) { e.preventDefault(); });
-      var anchor = label.querySelector("input, div, select");
-      label.insertBefore(icon, anchor || null);
+      // Find the direct child of label that is or wraps the input
+      var target = input;
+      while (target.parentElement !== label) {
+        target = target.parentElement;
+      }
+      // Wrap target + icon in a flex row
+      var row = document.createElement("span");
+      row.className = "input-tip-row";
+      label.insertBefore(row, target);
+      row.appendChild(target);
+      row.appendChild(icon);
     });
   }
 
