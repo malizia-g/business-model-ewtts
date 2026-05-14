@@ -14,54 +14,6 @@
         return true;
       },
     },
-    teachingSplit: {
-      label: "Online vs in-person",
-      fields: ["onlineLessonsPct", "seminarsPct"],
-      badgeId: "teachingSplitSum",
-      active: function () {
-        return true;
-      },
-    },
-    onlineLessonAllocation: {
-      label: "Online cost split",
-      fields: ["onlineTeachingPct", "onlineOrgPct"],
-      badgeId: "onlineLessonAllocationSum",
-      active: function () {
-        return true;
-      },
-    },
-    seminarAllocation: {
-      label: "In-person cost split",
-      fields: ["seminarTeachingPct", "seminarOrgPct"],
-      badgeId: "seminarAllocationSum",
-      active: function () {
-        return true;
-      },
-    },
-    salaryAreaSplit: {
-      label: "Regional salary split",
-      fields: ["salaryAreaEastPct", "salaryAreaWestPct"],
-      badgeId: "salaryAreaSplitSum",
-      active: function () {
-        return true;
-      },
-    },
-    salaryRoleEastSplit: {
-      label: "East job roles",
-      fields: ["salaryRoleNormalEastPct", "salaryRoleHeadEastPct"],
-      badgeId: "salaryRoleEastSplitSum",
-      active: function () {
-        return true;
-      },
-    },
-    salaryRoleWestSplit: {
-      label: "West job roles",
-      fields: ["salaryRoleNormalWestPct", "salaryRoleHeadWestPct"],
-      badgeId: "salaryRoleWestSplitSum",
-      active: function () {
-        return true;
-      },
-    },
   };
 
   const defaults = {
@@ -86,17 +38,14 @@
     salaryRoleHeadEastPct: 30,
     salaryRoleNormalWestPct: 70,
     salaryRoleHeadWestPct: 30,
-    onlineLessonsPct: 40,
-    seminarsPct: 60,
-    onlineTeachingPct: 70,
-    onlineOrgPct: 30,
-    seminarTeachingPct: 70,
-    seminarOrgPct: 30,
+    avgOnlineLessonCost: 5000,
+    avgSeminarCostWest: 4000,
+    avgSeminarCostEast: 2000,
     hourlyRateWest: 60,
     hourlyRateEast: 40,
   };
 
-  const STORAGE_KEY = "businessModel.config.v1";
+  const STORAGE_KEY = "businessModel.config.v2";
   const EXPORTED_SCHEMA_VERSION = 1;
 
   const COST_OF_LIVING_SPLIT = {
@@ -133,12 +82,9 @@
       salaryRoleHeadEastPct: $("salaryRoleHeadEastPct").value,
       salaryRoleNormalWestPct: $("salaryRoleNormalWestPct").value,
       salaryRoleHeadWestPct: $("salaryRoleHeadWestPct").value,
-      onlineLessonsPct: $("onlineLessonsPct").value,
-      seminarsPct: $("seminarsPct").value,
-      onlineTeachingPct: $("onlineTeachingPct").value,
-      onlineOrgPct: $("onlineOrgPct").value,
-      seminarTeachingPct: $("seminarTeachingPct").value,
-      seminarOrgPct: $("seminarOrgPct").value,
+      avgOnlineLessonCost: $("avgOnlineLessonCost").value,
+      avgSeminarCostWest: $("avgSeminarCostWest").value,
+      avgSeminarCostEast: $("avgSeminarCostEast").value,
       hourlyRateWest: $("hourlyRateWest").value,
       hourlyRateEast: $("hourlyRateEast").value,
     };
@@ -397,34 +343,6 @@
       fmtHint((base.revenueTotalAnnual * asNumber(form.reinvestPct)) / 100)
     );
 
-    setPercentEuroHint(
-      "onlineLessonsPctEuro",
-      fmtHint((base.lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100)
-    );
-    setPercentEuroHint(
-      "seminarsPctEuro",
-      fmtHint((base.lessonsAnnual * asNumber(form.seminarsPct)) / 100)
-    );
-
-    const onlineLessonsAnnual = (base.lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
-    const seminarsAnnual = (base.lessonsAnnual * asNumber(form.seminarsPct)) / 100;
-    setPercentEuroHint(
-      "onlineTeachingPctEuro",
-      fmtHint((onlineLessonsAnnual * asNumber(form.onlineTeachingPct)) / 100)
-    );
-    setPercentEuroHint(
-      "onlineOrgPctEuro",
-      fmtHint((onlineLessonsAnnual * asNumber(form.onlineOrgPct)) / 100)
-    );
-    setPercentEuroHint(
-      "seminarTeachingPctEuro",
-      fmtHint((seminarsAnnual * asNumber(form.seminarTeachingPct)) / 100)
-    );
-    setPercentEuroHint(
-      "seminarOrgPctEuro",
-      fmtHint((seminarsAnnual * asNumber(form.seminarOrgPct)) / 100)
-    );
-
     const eastAreaAnnual = (base.fixedSalaryAnnual * asNumber(form.salaryAreaEastPct)) / 100;
     const westAreaAnnual = (base.fixedSalaryAnnual * asNumber(form.salaryAreaWestPct)) / 100;
     setPercentEuroHint("salaryAreaEastPctEuro", fmtHint(eastAreaAnnual));
@@ -469,21 +387,6 @@
       asNumber(form.headWestCount) > 0 ? headWestAnnual / asNumber(form.headWestCount) : 0;
 
     const totalRevenueAnnual = eastRevenueAnnual + westRevenueAnnual;
-    const teachingEastAnnual =
-      totalRevenueAnnual > 0 ? (lessonsAnnual * eastRevenueAnnual) / totalRevenueAnnual : lessonsAnnual / 2;
-    const teachingWestAnnual =
-      totalRevenueAnnual > 0 ? (lessonsAnnual * westRevenueAnnual) / totalRevenueAnnual : lessonsAnnual / 2;
-    const onlineLessonsAnnual = (lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
-    const seminarsAnnual = (lessonsAnnual * asNumber(form.seminarsPct)) / 100;
-    const onlineTeachingAnnual = (onlineLessonsAnnual * asNumber(form.onlineTeachingPct)) / 100;
-    const onlineOrgAnnual = (onlineLessonsAnnual * asNumber(form.onlineOrgPct)) / 100;
-    const seminarTeachingAnnual = (seminarsAnnual * asNumber(form.seminarTeachingPct)) / 100;
-    const seminarOrgAnnual = (seminarsAnnual * asNumber(form.seminarOrgPct)) / 100;
-    const seminarsEastAnnual =
-      totalRevenueAnnual > 0 ? (seminarsAnnual * eastRevenueAnnual) / totalRevenueAnnual : seminarsAnnual / 2;
-    const seminarsWestAnnual =
-      totalRevenueAnnual > 0 ? (seminarsAnnual * westRevenueAnnual) / totalRevenueAnnual : seminarsAnnual / 2;
-
     const hourlyRateWest = asNumber(form.hourlyRateWest);
     const hourlyRateEast = asNumber(form.hourlyRateEast);
     const operationsBudgetWestAnnual =
@@ -560,53 +463,56 @@
     );
 
     setGroupTotalText(
-      "group4TotalsText",
-      "Teaching total " +
-        fmt(lessonsAnnual) +
-        " | West lesson pool " +
-        fmt(teachingWestAnnual) +
-        " | East lesson pool " +
-        fmt(teachingEastAnnual)
-    );
-
-    setGroupTotalText(
-      "group4SubtotalsText",
-      "Online lessons (shared) " +
-        fmt(onlineLessonsAnnual) +
-        " | Seminars West " +
-        fmt(seminarsWestAnnual) +
-        " | Seminars East " +
-        fmt(seminarsEastAnnual)
-    );
-
-    setGroupTotalText(
-      "group4DetailText",
-      "Online teaching " +
-        fmt(onlineTeachingAnnual) +
-        " | Online organization " +
-        fmt(onlineOrgAnnual) +
-        " | Seminar teaching " +
-        fmt(seminarTeachingAnnual) +
-        " | Seminar organization " +
-        fmt(seminarOrgAnnual)
-    );
-
-    setGroupTotalText(
       "group5TotalsText",
-      "Operations budget West " +
+      "Extra budget West " +
         fmt(operationsBudgetWestAnnual) +
-        " | East " +
-        fmt(operationsBudgetEastAnnual)
+        " (" +
+        availableHoursWest.toFixed(1) +
+        " h) | East " +
+        fmt(operationsBudgetEastAnnual) +
+        " (" +
+        availableHoursEast.toFixed(1) +
+        " h)"
     );
 
-    setGroupTotalText(
-      "group5SubtotalsText",
-      "Available hours West " +
-        availableHoursWest.toFixed(2) +
-        " h | East " +
-        availableHoursEast.toFixed(2) +
-        " h"
-    );
+    // Per-person income breakdown
+    var totalWestEmployees = asNumber(form.normalWestCount) + asNumber(form.headWestCount);
+    var totalEastEmployees = asNumber(form.normalEastCount) + asNumber(form.headEastCount);
+    var extraPerPersonWest = totalWestEmployees > 0 ? operationsBudgetWestAnnual / totalWestEmployees : 0;
+    var extraPerPersonEast = totalEastEmployees > 0 ? operationsBudgetEastAnnual / totalEastEmployees : 0;
+    var extraHoursPerPersonWest = totalWestEmployees > 0 && hourlyRateWest > 0 ? availableHoursWest / totalWestEmployees : 0;
+    var extraHoursPerPersonEast = totalEastEmployees > 0 && hourlyRateEast > 0 ? availableHoursEast / totalEastEmployees : 0;
+
+    function incomeColHtml(normalCount, headCount, normalSalary, headSalary, extraPerPerson, hoursPerPerson) {
+      function roleBlock(title, count, salary) {
+        if (count <= 0) { return ''; }
+        var total = salary + extraPerPerson;
+        var hoursStr = hoursPerPerson > 0 ? ' (' + hoursPerPerson.toFixed(1) + ' h)' : '';
+        return '<p class="income-role">' + title +
+          ' <span class="employee-count">(' + count + ' ' + (count === 1 ? 'person' : 'people') + ')</span></p>' +
+          '<div class="income-row"><span class="income-label">Fixed salary</span>' +
+          '<span class="income-val">' + fmt(salary) + ' / person / yr</span></div>' +
+          '<div class="income-row"><span class="income-label">Extra work share</span>' +
+          '<span class="income-val">' + fmt(extraPerPerson) + hoursStr + ' / person / yr</span></div>' +
+          '<div class="income-row income-total-row"><span class="income-label">Total</span>' +
+          '<span class="income-val">' + fmt(total) + ' / person / yr</span></div>';
+      }
+      var nCount = Math.round(normalCount);
+      var hCount = Math.round(headCount);
+      var html = roleBlock('Regular staff', nCount, normalSalary);
+      if (hCount > 0 && nCount > 0) { html += '<div class="income-divider"></div>'; }
+      html += roleBlock('Headmasters', hCount, headSalary);
+      return html || '<p class="income-empty">No employees</p>';
+    }
+
+    var westEl = $("incomeWestContent");
+    var eastEl = $("incomeEastContent");
+    if (westEl) { westEl.innerHTML = incomeColHtml(
+      asNumber(form.normalWestCount), asNumber(form.headWestCount),
+      normalWestPerEmployee, headWestPerEmployee, extraPerPersonWest, extraHoursPerPersonWest); }
+    if (eastEl) { eastEl.innerHTML = incomeColHtml(
+      asNumber(form.normalEastCount), asNumber(form.headEastCount),
+      normalEastPerEmployee, headEastPerEmployee, extraPerPersonEast, extraHoursPerPersonEast); }
   }
 
   function updateGroupBadge(groupKey) {
@@ -633,9 +539,20 @@
     }
   }
 
+  function applyDerivedLessonsPct() {
+    var form = readForm();
+    var totalTeacherCost = asNumber(form.avgOnlineLessonCost) +
+      asNumber(form.avgSeminarCostWest) + asNumber(form.avgSeminarCostEast);
+    var totalRevenue = (asNumber(form.studentsEast) * asNumber(form.priceEast) +
+      asNumber(form.studentsWest) * asNumber(form.priceWest)) * 4;
+    var pct = totalRevenue > 0 ? Math.min(100, (totalTeacherCost / totalRevenue) * 100) : 0;
+    $("lessonsPct").value = pct.toFixed(2);
+  }
+
   function updateAllGroupBadges() {
     syncBinarySplits();
     applyDerivedSalaryAreaSplit();
+    applyDerivedLessonsPct();
     Object.keys(PERCENT_GROUPS).forEach(updateGroupBadge);
     updatePercentEuroHints();
   }
@@ -651,9 +568,6 @@
   }
 
   function syncBinarySplits() {
-    syncBinarySplit("onlineLessonsPct", "seminarsPct");
-    syncBinarySplit("onlineTeachingPct", "onlineOrgPct");
-    syncBinarySplit("seminarTeachingPct", "seminarOrgPct");
     syncBinarySplit("salaryRoleNormalEastPct", "salaryRoleHeadEastPct");
     syncBinarySplit("salaryRoleNormalWestPct", "salaryRoleHeadWestPct");
   }
@@ -688,10 +602,77 @@
       }, 0);
 
       if (Math.abs(total - 100) > 0.0001) {
-        throw new Error(group.label + " must total exactly 100%.");
+        var msg = group.label + " must total exactly 100%.";
+        if (key === "globalAllocation") {
+          msg = "Annual budget allocation must total 100%. " +
+            "The '% Teaching + seminars' field is auto-calculated from teacher costs in Section 1. " +
+            "Please adjust the other four fields to fill the remaining " +
+            (100 - asNumber($("lessonsPct").value)).toFixed(2) + "%.";
+        }
+        throw new Error(msg);
       }
     }
   }
+
+    var _lastTeachingSplit = null;
+
+    function computeTeachingAutoSplit(form) {
+      var onlineTeacherCost = asNumber(form.avgOnlineLessonCost);
+      var seminarTeacherCostWest = asNumber(form.avgSeminarCostWest);
+      var seminarTeacherCostEast = asNumber(form.avgSeminarCostEast);
+
+      if (onlineTeacherCost < 0 || seminarTeacherCostWest < 0 || seminarTeacherCostEast < 0) {
+        throw new Error("Teacher cost values cannot be negative.");
+      }
+
+      var totalSeminarTeacherCost = seminarTeacherCostWest + seminarTeacherCostEast;
+      var totalTeacherCost = onlineTeacherCost + totalSeminarTeacherCost;
+
+      if (totalTeacherCost <= 0) {
+        throw new Error(
+          "Teacher cost inputs must be greater than zero to auto-calculate the teaching split. " +
+          "Please enter values in Section 1 for online and seminar teacher costs."
+        );
+      }
+
+      // Teacher costs ARE the lessons budget. Operations for lessons come from the ops budget.
+      var lessonsAnnual = totalTeacherCost;
+      var onlineBudget = onlineTeacherCost;
+      var seminarBudget = totalSeminarTeacherCost;
+      var onlineFraction = onlineTeacherCost / totalTeacherCost;
+      var seminarFraction = totalSeminarTeacherCost / totalTeacherCost;
+
+      // Regional seminar budget split (same mode as salaries)
+      var westRevenue = asNumber(form.studentsWest) * asNumber(form.priceWest) * 4;
+      var totalRevenue = westRevenue + asNumber(form.studentsEast) * asNumber(form.priceEast) * 4;
+      var westSeminarFraction;
+      if (form.salaryAreaMode === "costOfLiving") {
+        westSeminarFraction = asNumber(form.costOfLivingWestPct) / 100;
+      } else {
+        westSeminarFraction = totalRevenue > 0 ? westRevenue / totalRevenue : 0.5;
+      }
+
+      var seminarBudgetWest = seminarBudget * westSeminarFraction;
+      var seminarBudgetEast = seminarBudget * (1 - westSeminarFraction);
+
+      return {
+        onlineLessonsPct: onlineFraction * 100,
+        seminarsPct: seminarFraction * 100,
+        onlineTeachingPct: 100,
+        onlineOrgPct: 0,
+        seminarTeachingPct: 100,
+        seminarOrgPct: 0,
+        onlineBudget: onlineBudget,
+        seminarBudget: seminarBudget,
+        onlineTeacherCost: onlineTeacherCost,
+        totalSeminarTeacherCost: totalSeminarTeacherCost,
+        seminarTeacherCostWest: seminarTeacherCostWest,
+        seminarTeacherCostEast: seminarTeacherCostEast,
+        seminarBudgetWest: seminarBudgetWest,
+        seminarBudgetEast: seminarBudgetEast,
+        lessonsAnnual: lessonsAnnual,
+      };
+    }
 
   function showError(message) {
     const errorBox = $("errorBox");
@@ -1082,30 +1063,29 @@
   }
 
   function renderModule4Chart(data) {
-    var form = readForm();
-    var lessonsAnnual = data.allocations.lessonsAnnual;
-    var onlineLessonsAnnual = (lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
-    var seminarsAnnual = (lessonsAnnual * asNumber(form.seminarsPct)) / 100;
+    var ts = _lastTeachingSplit || { onlineBudget: 0, seminarBudget: 0, onlineTeachingPct: 0, onlineOrgPct: 0, seminarTeachingPct: 0, seminarOrgPct: 0 };
+    var onlineLessonsAnnual = ts.onlineBudget;
+    var seminarsAnnual = ts.seminarBudget;
 
     var slices = [
       {
         label: "Online teachers",
-        value: (onlineLessonsAnnual * asNumber(form.onlineTeachingPct)) / 100,
+        value: onlineLessonsAnnual * ts.onlineTeachingPct / 100,
         color: "#4f8a62",
       },
       {
         label: "Online operations",
-        value: (onlineLessonsAnnual * asNumber(form.onlineOrgPct)) / 100,
+        value: onlineLessonsAnnual * ts.onlineOrgPct / 100,
         color: "#83b493",
       },
       {
         label: "Seminar teachers",
-        value: (seminarsAnnual * asNumber(form.seminarTeachingPct)) / 100,
+        value: seminarsAnnual * ts.seminarTeachingPct / 100,
         color: "#c47a3a",
       },
       {
         label: "Seminar operations",
-        value: (seminarsAnnual * asNumber(form.seminarOrgPct)) / 100,
+        value: seminarsAnnual * ts.seminarOrgPct / 100,
         color: "#e2ac72",
       },
       {
@@ -1175,20 +1155,10 @@
   }
 
   function renderRegionalCommonExpensesChart(data) {
-    var form = readForm();
-    var lessonsAnnual = data.allocations.lessonsAnnual;
-    var onlineLessonsAnnual = (lessonsAnnual * asNumber(form.onlineLessonsPct)) / 100;
-    var seminarsAnnual = (lessonsAnnual * asNumber(form.seminarsPct)) / 100;
-    var totalRevenueAnnual = data.revenues.revenueTotalAnnual;
-
-    var seminarsWestAnnual =
-      totalRevenueAnnual > 0
-        ? (seminarsAnnual * data.revenues.revenueWestAnnual) / totalRevenueAnnual
-        : seminarsAnnual / 2;
-    var seminarsEastAnnual =
-      totalRevenueAnnual > 0
-        ? (seminarsAnnual * data.revenues.revenueEastAnnual) / totalRevenueAnnual
-        : seminarsAnnual / 2;
+    var ts = _lastTeachingSplit || { onlineBudget: 0, seminarBudget: 0, seminarBudgetWest: 0, seminarBudgetEast: 0 };
+    var onlineLessonsAnnual = ts.onlineBudget;
+    var seminarsWestAnnual = ts.seminarBudgetWest;
+    var seminarsEastAnnual = ts.seminarBudgetEast;
 
     var commonBudgetAnnual =
       data.allocations.fixedOpsAnnual + data.allocations.reinvestAnnual + onlineLessonsAnnual;
@@ -1269,8 +1239,48 @@
       .join("");
   }
 
-  function renderAll(data) {
+  function renderTeachingBreakdown(ts, error) {
+    var container = $("teachingBreakdownContent");
+    if (!container) { return; }
+
+    if (error || !ts) {
+      container.innerHTML =
+        '<p class="teaching-error"><strong>Cannot calculate Teaching Program breakdown.</strong><br>' +
+        (error || "No teaching split available.") + '</p>';
+      return;
+    }
+
+    function row(label, cls, val1, val2) {
+      return '<div class="tb-row"><span class="tb-label ' + (cls || '') + '">' + label +
+        '</span><span class="tb-val">' + val1 + (val2 ? ' <small class="tb-sub">' + val2 + '</small>' : '') + '</span></div>';
+    }
+
+    var html = '<div class="tb-section geo-common">' +
+      '<p class="tb-title">Step 1 — Online vs. In-Person</p>' +
+      row('Online', 'tb-west', ts.onlineLessonsPct.toFixed(1) + '%',
+          fmt(ts.onlineBudget) + ' / yr') +
+      row('In-Person (seminars)', 'tb-east', ts.seminarsPct.toFixed(1) + '%',
+          fmt(ts.seminarBudget) + ' / yr') +
+      '</div>' +
+      '<div class="tb-section geo-common">' +
+      '<p class="tb-title">Step 2A — Online Teachers</p>' +
+      row('Teacher cost (100%)', '', fmt(ts.onlineTeacherCost) + ' / yr', 'Operations billed to ops budget') +
+      '</div>' +
+      '<div class="tb-section tb-section-regional">' +
+      '<p class="tb-title">Step 2B — In-Person Seminars</p>' +
+      row('↳ West teachers', 'tb-west tb-indent', fmt(ts.seminarTeacherCostWest) + ' / yr',
+          'budget ' + fmt(ts.seminarBudgetWest)) +
+      row('↳ East teachers', 'tb-east tb-indent', fmt(ts.seminarTeacherCostEast) + ' / yr',
+          'budget ' + fmt(ts.seminarBudgetEast)) +
+      '<div class="tb-row"><span class="tb-label tb-sub" style="font-size:0.78rem">Operations billed to ops budget</span></div>' +
+      '</div>';
+
+    container.innerHTML = html;
+  }
+
+  function renderAll(data, ts, teachingError) {
     clearError();
+    renderTeachingBreakdown(ts, teachingError);
     renderKpi(data);
     renderBudgetChart(data);
     renderSalaryOpsRadarChart(data);
@@ -1359,8 +1369,34 @@
       try {
         applyDerivedSalaryAreaSplit();
         validatePercentTotals();
-        const data = window.BusinessCalc.computeSimulation(readForm());
-        renderAll(data);
+
+        applyDerivedLessonsPct();
+
+        var baseForm = readForm();
+
+        var ts = null;
+        var teachingError = null;
+        try {
+          ts = computeTeachingAutoSplit(baseForm);
+        } catch (e) {
+          teachingError = e.message;
+          ts = { onlineLessonsPct: 50, seminarsPct: 50, onlineTeachingPct: 50, onlineOrgPct: 50,
+                 seminarTeachingPct: 50, seminarOrgPct: 50 };
+        }
+
+        _lastTeachingSplit = ts;
+
+        var enrichedForm = Object.assign({}, baseForm, {
+          onlineLessonsPct: ts.onlineLessonsPct,
+          seminarsPct: ts.seminarsPct,
+          onlineTeachingPct: ts.onlineTeachingPct,
+          onlineOrgPct: ts.onlineOrgPct,
+          seminarTeachingPct: ts.seminarTeachingPct,
+          seminarOrgPct: ts.seminarOrgPct,
+        });
+
+        var data = window.BusinessCalc.computeSimulation(enrichedForm);
+        renderAll(data, ts, teachingError);
       } catch (error) {
         showError(error.message || "Error while running the simulation");
       }

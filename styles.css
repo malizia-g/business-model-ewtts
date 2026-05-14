@@ -262,6 +262,15 @@ h3 {
   border-color: #e9c2c2;
 }
 
+.geo-common {
+  background: #eaf5e4;
+  border-color: #b3d4aa;
+}
+
+.geo-3col {
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+}
+
 .geo-title {
   margin: 0;
   font-size: 0.82rem;
@@ -276,6 +285,10 @@ h3 {
 
 .geo-east .geo-title {
   color: #7a3131;
+}
+
+.geo-common .geo-title {
+  color: #2a6630;
 }
 
 .geo-inner-grid {
@@ -350,6 +363,80 @@ h3 {
   border-radius: 12px;
   background: #f8fcf6;
   padding: 10px 12px;
+}
+
+/* Per-person income breakdown panel */
+.income-breakdown-panel {
+  margin-top: 16px;
+}
+
+.income-col-content {
+  margin-top: 8px;
+}
+
+.income-role {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.employee-count {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.income-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.88rem;
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.income-row:first-of-type {
+  border-top: none;
+}
+
+.income-label {
+  color: var(--muted);
+}
+
+.income-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.income-total-row {
+  border-top: 1px solid var(--line) !important;
+  margin-top: 2px;
+  padding-top: 4px;
+}
+
+.income-total-row .income-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.income-total-row .income-val {
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.income-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 10px 0;
+}
+
+.income-empty {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 4px 0;
 }
 
 .group-total-title {
@@ -454,6 +541,17 @@ input.derived-input {
   font-weight: 700;
 }
 
+.derived-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #2a6630;
+  background: #d6efd0;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
 .percent-euro {
   margin-top: 2px;
   color: #4a6150;
@@ -497,6 +595,119 @@ button:hover {
 .error {
   margin-top: 0;
   color: var(--danger);
+  font-weight: 700;
+}
+
+/* Teaching breakdown result block */
+.teaching-result-block {
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #f8fcf6;
+}
+
+.teaching-result-block h3 {
+  margin: 0 0 16px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.teaching-breakdown-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.tb-section {
+  flex: 1 1 220px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: #fff;
+}
+
+.tb-section.geo-common {
+  background: #eaf5e4;
+  border-color: #b3d4aa;
+}
+
+.tb-section.tb-section-regional {
+  background: linear-gradient(135deg, #eaf4ff 50%, #ffecec 50%);
+  border-color: #c4cfdb;
+}
+
+.tb-title {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tb-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid #edf2eb;
+  font-size: 0.9rem;
+}
+
+.tb-row:first-of-type {
+  border-top: none;
+}
+
+.tb-label {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tb-label.tb-indent {
+  padding-left: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.tb-label.tb-west {
+  color: #254f7d;
+}
+
+.tb-label.tb-east {
+  color: #8b1f1f;
+}
+
+.tb-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.teaching-error {
+  padding: 14px 18px;
+  background: #fdf3f3;
+  border: 1px solid #e9c3c3;
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Subsection title inside cards */
+.subsection-title {
+  margin: 20px 0 4px;
+  font-size: 0.95rem;
+  color: var(--accent);
   font-weight: 700;
 }
 

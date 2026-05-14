@@ -71,6 +71,43 @@
           </div>
         </div>
 
+        <h3 class="subsection-title">Teacher Costs</h3>
+        <p class="inline-note">
+          These values auto-calculate the Teaching Program breakdown shown in Results.
+        </p>
+        <div class="geo-columns geo-3col">
+          <div class="geo-column geo-common">
+            <p class="geo-title">East + West</p>
+            <label>
+              Online lessons — avg. teacher cost / year (€)
+              <div class="euro-input-wrap">
+                <input id="avgOnlineLessonCost" class="compact-number-input" type="number" min="0" value="5000" />
+                <span class="input-currency">€</span>
+              </div>
+            </label>
+          </div>
+          <div class="geo-column geo-west">
+            <p class="geo-title">West area</p>
+            <label>
+              In-person seminars — avg. teacher cost / year (€)
+              <div class="euro-input-wrap">
+                <input id="avgSeminarCostWest" class="compact-number-input" type="number" min="0" value="4000" />
+                <span class="input-currency">€</span>
+              </div>
+            </label>
+          </div>
+          <div class="geo-column geo-east">
+            <p class="geo-title">East area</p>
+            <label>
+              In-person seminars — avg. teacher cost / year (€)
+              <div class="euro-input-wrap">
+                <input id="avgSeminarCostEast" class="compact-number-input" type="number" min="0" value="2000" />
+                <span class="input-currency">€</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <div class="group-total">
           <p class="group-total-title">Regional revenue summary</p>
           <p id="group1TotalsText" class="group-total-value">
@@ -93,8 +130,8 @@
             <small id="fixedOpsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
           </label>
           <label class="shared-field">
-            % Teaching + seminars
-            <input id="lessonsPct" class="percent-input" type="number" min="0" max="100" value="25" />
+            % Teaching + seminars <span class="derived-tag">(auto)</span>
+            <input id="lessonsPct" class="percent-input derived-input" type="number" min="0" max="100" value="25" readonly />
             <small id="lessonsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
           </label>
           <label class="shared-field">
@@ -246,22 +283,6 @@
           </div>
         </div>
 
-        <div class="sum-tools">
-          <span id="salaryAreaSplitSum" class="sum-badge">Regional salary split: 100%</span>
-          <span class="inline-note">Auto-calculated</span>
-        </div>
-        <div class="sum-tools">
-          <span id="salaryRoleEastSplitSum" class="sum-badge">East job roles: 100%</span>
-          <button type="button" class="mini secondary" data-balance-target="salaryRoleEastSplit">
-            Auto-balance
-          </button>
-        </div>
-        <div class="sum-tools">
-          <span id="salaryRoleWestSplitSum" class="sum-badge">West job roles: 100%</span>
-          <button type="button" class="mini secondary" data-balance-target="salaryRoleWestSplit">
-            Auto-balance
-          </button>
-        </div>
 
         <div class="group-total">
           <p class="group-total-title">Salary breakdown</p>
@@ -278,90 +299,9 @@
       </section>
 
       <section class="card">
-        <h2>4) Teaching Program</h2>
-        <p class="inline-note teaching-flow-note">
-          Step 1: Choose how much for online vs. in-person.
-          Step 2: Choose how to split costs between teachers and operations.
-        </p>
-        <div class="split-panel split-panel-shared">
-          <p class="split-panel-title">Step 1: Online vs. In-Person</p>
-          <div class="grid grid-2">
-            <label>
-              % Online
-              <input id="onlineLessonsPct" class="split-slider" type="range" min="0" max="100" step="0.5" value="40" />
-              <small id="onlineLessonsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
-            </label>
-            <label>
-              % In-person (auto-balanced)
-              <input id="seminarsPct" class="percent-input derived-input" type="number" min="0" max="100" step="0.5" value="60" readonly />
-              <small id="seminarsPctEuro" class="percent-euro">Approx. €0.00 / year</small>
-            </label>
-          </div>
-        </div>
-
-        <div class="sum-tools">
-          <span id="teachingSplitSum" class="sum-badge">Online vs in-person: 100%</span>
-        </div>
-
-        <div class="split-children-grid">
-          <div class="split-panel split-panel-shared">
-            <h3>Step 2A: Online Costs</h3>
-            <div class="grid grid-2">
-              <label>
-                % Goes to teachers
-                <input id="onlineTeachingPct" class="split-slider" type="range" min="0" max="100" step="0.5" value="70" />
-                <small id="onlineTeachingPctEuro" class="percent-euro">Approx. €0.00 / year</small>
-              </label>
-              <label>
-                % Goes to operations (auto-balanced)
-                <input id="onlineOrgPct" class="percent-input derived-input" type="number" min="0" max="100" step="0.5" value="30" readonly />
-                <small id="onlineOrgPctEuro" class="percent-euro">Approx. €0.00 / year</small>
-              </label>
-            </div>
-            <div class="sum-tools">
-              <span id="onlineLessonAllocationSum" class="sum-badge">Online cost split: 100%</span>
-            </div>
-          </div>
-
-          <div class="split-panel split-panel-shared">
-            <h3>Step 2B: In-Person Seminar Costs</h3>
-            <div class="grid grid-2">
-              <label>
-                % Goes to teachers
-                <input id="seminarTeachingPct" class="split-slider" type="range" min="0" max="100" step="0.5" value="70" />
-                <small id="seminarTeachingPctEuro" class="percent-euro">Approx. €0.00 / year</small>
-              </label>
-              <label>
-                % Goes to operations (auto-balanced)
-                <input id="seminarOrgPct" class="percent-input derived-input" type="number" min="0" max="100" step="0.5" value="30" readonly />
-                <small id="seminarOrgPctEuro" class="percent-euro">Approx. €0.00 / year</small>
-              </label>
-            </div>
-            <div class="sum-tools">
-              <span id="seminarAllocationSum" class="sum-badge">In-person seminar cost split: 100%</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="group-total">
-          <p class="group-total-title">Teaching budget breakdown</p>
-          <p id="group4TotalsText" class="group-total-value">
-            Total teaching budget €0.00 | West €0.00 | East €0.00
-          </p>
-          <p id="group4SubtotalsText" class="group-subtotal-value">
-            Online €0.00 | In-person West €0.00 | In-person East €0.00
-          </p>
-          <p id="group4DetailText" class="group-subtotal-value">
-            Online teachers €0.00 | Online operations €0.00 | In-person teachers €0.00 | In-person operations €0.00
-          </p>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>5) Extra Work Hours Budget</h2>
+        <h2>4) Total Income Per Person</h2>
         <p class="inline-note">
-          Budget for extra work: website, marketing, admin,
-          school development initiatives, teacher sourcing, and related coordination tasks.
+          Fixed salary + equal share of the extra work budget per employee. Set the hourly rates to see available hours.
         </p>
         <div class="geo-columns">
           <div class="geo-column geo-west">
@@ -390,14 +330,19 @@
           </div>
         </div>
 
+        <div class="geo-columns income-breakdown-panel" id="incomeBreakdownPanel">
+          <div class="geo-column geo-west">
+            <p class="geo-title">West area</p>
+            <div id="incomeWestContent" class="income-col-content">—</div>
+          </div>
+          <div class="geo-column geo-east">
+            <p class="geo-title">East area</p>
+            <div id="incomeEastContent" class="income-col-content">—</div>
+          </div>
+        </div>
+
         <div class="group-total">
-          <p class="group-total-title">Extra hours budget</p>
-          <p id="group5TotalsText" class="group-total-value">
-            Operations budget West €0.00 | East €0.00
-          </p>
-          <p id="group5SubtotalsText" class="group-subtotal-value">
-            Available hours West 0.00 h | East 0.00 h
-          </p>
+          <p id="group5TotalsText" class="group-total-value">Extra budget West €0.00 (0.0 h) | East €0.00 (0.0 h)</p>
         </div>
       </section>
 
@@ -413,6 +358,12 @@
         <h2>Results</h2>
         <p id="errorBox" class="error hidden"></p>
         <div id="results" class="results hidden">
+
+          <div class="teaching-result-block">
+            <h3>5) Teaching Program (auto-calculated)</h3>
+            <div id="teachingBreakdownContent" class="teaching-breakdown-content"></div>
+          </div>
+
           <div class="kpi-grid" id="kpiGrid"></div>
 
           <div class="chart-section">
