@@ -745,35 +745,6 @@
     return splitCommonAnnualByRevenueMix(data, periodData.annual);
   }
 
-  function renderKeyMetrics(data, baseForm) {
-    var el = $("keyMetrics");
-    if (!el) { return; }
-
-    var totalHeadcount = asNumber(baseForm.normalWestCount) + asNumber(baseForm.headWestCount) +
-      asNumber(baseForm.normalEastCount) + asNumber(baseForm.headEastCount);
-    var totalRevenue = data.revenues.revenueTotalAnnual;
-    var revenuePerEmployee = totalHeadcount > 0 ? totalRevenue / totalHeadcount : 0;
-    var personnelPct = asNumber(baseForm.fixedSalaryPct) + asNumber(baseForm.extraHoursPct);
-    var totalStudents = asNumber(baseForm.studentsWest) + asNumber(baseForm.studentsEast);
-    var totalTeacherCostAnnual = asNumber(baseForm.avgOnlineLessonCost) +
-      asNumber(baseForm.avgSeminarCostWest) + asNumber(baseForm.avgSeminarCostEast);
-    var teacherCostPerStudent = totalStudents > 0 ? totalTeacherCostAnnual / totalStudents : 0;
-
-    var metrics = [
-      { label: "Total headcount",          value: totalHeadcount + " people" },
-      { label: "Revenue per employee",     value: fmt(revenuePerEmployee) + " / year" },
-      { label: "Personnel budget",         value: personnelPct.toFixed(1) + "% of revenue" },
-      { label: "Teacher cost per student", value: fmt(teacherCostPerStudent) + " / year" },
-    ];
-
-    el.innerHTML = metrics.map(function (m) {
-      return '<div class="key-metric">' +
-        '<span class="key-metric-value">' + m.value + '</span>' +
-        '<span class="key-metric-label">' + m.label + '</span>' +
-        '</div>';
-    }).join("");
-  }
-
   var _budgetChartInstance = null;
   var _salaryOpsRadarChartInstance = null;
   var _module4ChartInstance = null;
@@ -1218,7 +1189,6 @@
 
   function renderAll(data, baseForm) {
     clearError();
-    renderKeyMetrics(data, baseForm);
     renderTeachingBudgetChart(baseForm, data);
     renderKpi(data);
     renderBudgetChart(data);
