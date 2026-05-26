@@ -24,6 +24,7 @@
           Calculate revenue and euro allocations for an online transpersonal
           psychology school, with East/West Europe management.
         </p>
+        <button id="clearCacheBtn" type="button" class="blue hero-reset-btn">Reset to defaults</button>
       </header>
 
       <div class="period-sticky-bar">
@@ -81,7 +82,7 @@
             <label>
               Online lessons — avg. teacher cost / year (€)
               <div class="euro-input-wrap">
-                <input id="avgOnlineLessonCost" class="compact-number-input" type="number" min="0" value="5000" />
+                <input id="avgOnlineLessonCost" class="compact-number-input" type="number" min="0" value="10400" />
                 <span class="input-currency">€</span>
               </div>
             </label>
@@ -91,7 +92,7 @@
             <label>
               In-person seminars — avg. teacher cost / year (€)
               <div class="euro-input-wrap">
-                <input id="avgSeminarCostWest" class="compact-number-input" type="number" min="0" value="4000" />
+                <input id="avgSeminarCostWest" class="compact-number-input" type="number" min="0" value="8000" />
                 <span class="input-currency">€</span>
               </div>
             </label>
@@ -101,7 +102,7 @@
             <label>
               In-person seminars — avg. teacher cost / year (€)
               <div class="euro-input-wrap">
-                <input id="avgSeminarCostEast" class="compact-number-input" type="number" min="0" value="2000" />
+                <input id="avgSeminarCostEast" class="compact-number-input" type="number" min="0" value="5000" />
                 <span class="input-currency">€</span>
               </div>
             </label>
@@ -348,7 +349,6 @@
 
       <section class="actions">
         <button id="calculateBtn" type="button">Calculate simulation</button>
-        <button id="resetBtn" type="button" class="secondary">Reset defaults</button>
         <button id="exportBtn" type="button" class="secondary">Export JSON</button>
         <button id="importBtn" type="button" class="secondary">Import JSON</button>
         <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "app": "business-model-ewtts",
+  "exportedAt": "2026-05-22T15:29:42.397Z",
+  "config": {
+    "studentsEast": 20,
+    "studentsWest": 30,
+    "priceEast": 500,
+    "priceWest": 700,
+    "fixedSalaryPct": 20,
+    "fixedOpsPct": 10,
+    "lessonsPct": 18.55,
+    "extraHoursPct": 20,
+    "reinvestPct": 31.45,
+    "salaryAreaMode": "students",
+    "costOfLivingWestPct": 65,
+    "normalEastCount": 2,
+    "headEastCount": 1,
+    "normalWestCount": 3,
+    "headWestCount": 1,
+    "salaryAreaEastPct": 32.26,
+    "salaryAreaWestPct": 67.74,
+    "salaryRoleNormalEastPct": 60.5,
+    "salaryRoleHeadEastPct": 39.5,
+    "salaryRoleNormalWestPct": 71,
+    "salaryRoleHeadWestPct": 29,
+    "avgOnlineLessonCost": 10000,
+    "avgSeminarCostWest": 8000,
+    "avgSeminarCostEast": 5000,
+    "hourlyRateWest": 60,
+    "hourlyRateEast": 40
+  }
+}

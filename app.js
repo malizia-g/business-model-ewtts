@@ -17,30 +17,30 @@
   };
 
   const defaults = {
-    studentsEast: 7,
-    studentsWest: 15,
+    studentsEast: 20,
+    studentsWest: 30,
     priceEast: 500,
-    priceWest: 650,
-    fixedSalaryPct: 30,
+    priceWest: 700,
+    fixedSalaryPct: 20,
     fixedOpsPct: 10,
-    lessonsPct: 25,
+    lessonsPct: 18.55,
     extraHoursPct: 20,
-    reinvestPct: 15,
+    reinvestPct: 31.45,
     salaryAreaMode: "students",
     costOfLivingWestPct: 65,
     normalEastCount: 2,
     headEastCount: 1,
     normalWestCount: 3,
     headWestCount: 1,
-    salaryAreaEastPct: 35,
-    salaryAreaWestPct: 65,
-    salaryRoleNormalEastPct: 70,
-    salaryRoleHeadEastPct: 30,
-    salaryRoleNormalWestPct: 70,
-    salaryRoleHeadWestPct: 30,
-    avgOnlineLessonCost: 5000,
-    avgSeminarCostWest: 4000,
-    avgSeminarCostEast: 2000,
+    salaryAreaEastPct: 32.26,
+    salaryAreaWestPct: 67.74,
+    salaryRoleNormalEastPct: 60.5,
+    salaryRoleHeadEastPct: 39.5,
+    salaryRoleNormalWestPct: 71,
+    salaryRoleHeadWestPct: 29,
+    avgOnlineLessonCost: 10000,
+    avgSeminarCostWest: 8000,
+    avgSeminarCostEast: 5000,
     hourlyRateWest: 60,
     hourlyRateEast: 40,
   };
@@ -350,8 +350,8 @@
 
     const normalEastAnnual = (eastAreaAnnual * asNumber(form.salaryRoleNormalEastPct)) / 100;
     const normalWestAnnual = (westAreaAnnual * asNumber(form.salaryRoleNormalWestPct)) / 100;
-    const headEastAnnual = (eastAreaAnnual * asNumber(form.salaryRoleHeadEastPct)) / 100;
-    const headWestAnnual = (westAreaAnnual * asNumber(form.salaryRoleHeadWestPct)) / 100;
+    const headEastAnnual = eastAreaAnnual - normalEastAnnual;
+    const headWestAnnual = westAreaAnnual - normalWestAnnual;
 
     setPercentEuroHint("salaryRoleNormalEastPctEuro", fmtHint(normalEastAnnual));
     setPercentEuroHint("salaryRoleHeadEastPctEuro", fmtHint(headEastAnnual));
@@ -375,8 +375,8 @@
     const westAreaAnnual = (fixedSalaryAnnual * asNumber(form.salaryAreaWestPct)) / 100;
     const normalEastAnnual = (eastAreaAnnual * asNumber(form.salaryRoleNormalEastPct)) / 100;
     const normalWestAnnual = (westAreaAnnual * asNumber(form.salaryRoleNormalWestPct)) / 100;
-    const headEastAnnual = (eastAreaAnnual * asNumber(form.salaryRoleHeadEastPct)) / 100;
-    const headWestAnnual = (westAreaAnnual * asNumber(form.salaryRoleHeadWestPct)) / 100;
+    const headEastAnnual = eastAreaAnnual - normalEastAnnual;
+    const headWestAnnual = westAreaAnnual - normalWestAnnual;
     const normalEastPerEmployee =
       asNumber(form.normalEastCount) > 0 ? normalEastAnnual / asNumber(form.normalEastCount) : 0;
     const normalWestPerEmployee =
@@ -493,18 +493,21 @@
     var extraHoursPerPersonWest = totalWestEmployees > 0 && hourlyRateWest > 0 ? availableHoursWest / totalWestEmployees : 0;
     var extraHoursPerPersonEast = totalEastEmployees > 0 && hourlyRateEast > 0 ? availableHoursEast / totalEastEmployees : 0;
 
-    function incomeColHtml(normalCount, headCount, normalSalary, headSalary, opsPerPerson, extraPerPerson, hoursPerPerson) {
+    function incomeColHtml(area, normalCount, headCount, normalSalary, headSalary, opsPerPerson, extraPerPerson, hoursPerPerson) {
       var periodDivisor = activePeriod === 'module' ? 4 : activePeriod === 'month' ? 12 : 1;
       var periodLabel = activePeriod === 'module' ? '/ person / module' : activePeriod === 'month' ? '/ person / month' : '/ person / yr';
-      function roleBlock(title, count, salary) {
-        if (count <= 0) { return ''; }
+      function roleBlock(title, count, salary, roleType) {
         var s = salary / periodDivisor;
         var o = opsPerPerson / periodDivisor;
         var e = extraPerPerson / periodDivisor;
         var h = hoursPerPerson / periodDivisor;
         var total = s + o + e;
         var hoursStr = h > 0 ? ' (' + h.toFixed(1) + ' h)' : '';
-        return '<p class="income-role">' + title +
+        var areaClass = area === 'west' ? 'icon-west' : 'icon-east';
+        var roleIconLabel = roleType === 'headmaster' ? 'H' : 'R';
+        var roleClass = roleType === 'headmaster' ? 'income-role-block income-role-block-headmaster' : 'income-role-block';
+        return '<div class="' + roleClass + '">' +
+          '<p class="income-role"><span class="role-icon ' + areaClass + '">' + roleIconLabel + '</span>' + title +
           ' <span class="employee-count">(' + count + ' ' + (count === 1 ? 'person' : 'people') + ')</span></p>' +
           '<div class="income-row"><span class="income-label">Fixed salary</span>' +
           '<span class="income-val">' + fmt(s) + ' ' + periodLabel + '</span></div>' +
@@ -513,22 +516,24 @@
           '<div class="income-row"><span class="income-label">Extra work share</span>' +
           '<span class="income-val">' + fmt(e) + hoursStr + ' ' + periodLabel + '</span></div>' +
           '<div class="income-row income-total-row"><span class="income-label">Total</span>' +
-          '<span class="income-val">' + fmt(total) + ' ' + periodLabel + '</span></div>';
+          '<span class="income-val">' + fmt(total) + ' ' + periodLabel + '</span></div></div>';
       }
       var nCount = Math.round(normalCount);
       var hCount = Math.round(headCount);
-      var html = roleBlock('Regular staff', nCount, normalSalary);
-      if (hCount > 0 && nCount > 0) { html += '<div class="income-divider"></div>'; }
-      html += roleBlock('Headmasters', hCount, headSalary);
-      return html || '<p class="income-empty">No employees</p>';
+      var html = roleBlock('Regular staff', nCount, normalSalary, 'regular');
+      html += '<div class="income-divider"></div>';
+      html += roleBlock('Headmasters', hCount, headSalary, 'headmaster');
+      return html;
     }
 
     var westEl = $("incomeWestContent");
     var eastEl = $("incomeEastContent");
     if (westEl) { westEl.innerHTML = incomeColHtml(
+      'west',
       asNumber(form.normalWestCount), asNumber(form.headWestCount),
       normalWestPerEmployee, headWestPerEmployee, opsPerPersonWest, extraPerPersonWest, extraHoursPerPersonWest); }
     if (eastEl) { eastEl.innerHTML = incomeColHtml(
+      'east',
       asNumber(form.normalEastCount), asNumber(form.headEastCount),
       normalEastPerEmployee, headEastPerEmployee, opsPerPersonEast, extraPerPersonEast, extraHoursPerPersonEast); }
   }
@@ -1308,7 +1313,8 @@
       }
     });
 
-    $("resetBtn").addEventListener("click", function () {
+    $("clearCacheBtn").addEventListener("click", function () {
+      localStorage.removeItem(STORAGE_KEY);
       applyDefaults();
       saveCurrentConfig();
       clearError();
